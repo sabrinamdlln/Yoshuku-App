@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yoshuku — Pre-celebrate your future self</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Quicksand:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#e8609a;--pink-dark:#c94080;--pink-soft:#f5b8d0;--pink-pale:#fde0ec;--pink-blush:#fff5f9;
+  --lilac:#c9a0dc;--lilac-dark:#9060b0;--lilac-pale:#ede0f8;
+  --text:#3d1a2e;--muted:#c090a8;--bg:#fff0f5;
+  --white:#ffffff;--shadow:0 4px 24px rgba(201,64,128,.12);
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px;--r99:99px;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;font-family:inherit}
+input,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ─── ANIMATIONS ───────────────────────────────────────────────── */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shimmer{0%{background-position:-300% center}100%{background-position:300% center}}
+@keyframes petalFall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:.7}90%{opacity:.4}100%{transform:translateY(110vh) rotate(720deg) translateX(30px);opacity:0}}
+@keyframes petalSway{0%,100%{margin-left:0}50%{margin-left:18px}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+/* ─── PETALS ────────────────────────────────────────────────────── */
+.petal{position:fixed;top:-20px;pointer-events:none;z-index:1;font-size:11px;animation:petalFall linear infinite,petalSway ease-in-out infinite}
+
+/* ─── VIEWS ─────────────────────────────────────────────────────── */
+.view{display:none;animation:fadeUp .4s ease both}
+.view.active{display:block}
+
+/* ─── LANDING PAGE ──────────────────────────────────────────────── */
+#landing{min-height:100vh;position:relative}
+.hero{
+  min-height:100vh;
+  background:linear-gradient(160deg,#ffe0ef 0%,#ffd6e8 30%,#f8c8e0 60%,#f0b8d8 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 20px;position:relative;overflow:hidden
+}
+.hero-bg-torii{position:absolute;bottom:0;right:-20px;opacity:.07;pointer-events:none}
+.hero-bg-fuji{position:absolute;bottom:0;left:0;opacity:.08;pointer-events:none;width:40vw}
+.hero-sakura{width:56px;height:56px;animation:float 3s ease-in-out infinite;margin-bottom:16px}
+.hero h1{
+  font-family:'Noto Serif JP',serif;font-size:clamp(42px,10vw,80px);
+  color:var(--pink-dark);letter-spacing:-.02em;line-height:1;margin-bottom:10px;
+  text-shadow:2px 4px 0 rgba(255,255,255,.5)
+}
+.hero-kanji{font-family:'Noto Serif JP',serif;font-size:clamp(14px,3vw,22px);color:var(--pink);opacity:.6;margin-bottom:14px;letter-spacing:.2em}
+.hero-tagline{font-size:clamp(14px,2.5vw,20px);color:var(--pink-dark);opacity:.75;font-weight:600;max-width:500px;line-height:1.6;margin-bottom:8px}
+.hero-sub{font-size:12px;color:var(--muted);letter-spacing:.15em;font-weight:600;margin-bottom:32px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-primary{
+  background:linear-gradient(135deg,var(--pink),var(--lilac));
+  color:white;border:none;padding:14px 28px;border-radius:var(--r99);
+  font-size:15px;font-weight:700;box-shadow:0 6px 24px rgba(232,96,154,.4);
+  transition:transform .15s,box-shadow .15s;min-height:52px
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(232,96,154,.5)}
+.btn-ghost{
+  background:rgba(255,255,255,.7);color:var(--pink-dark);
+  border:2px solid var(--pink-soft);padding:14px 28px;border-radius:var(--r99);
+  font-size:15px;font-weight:700;backdrop-filter:blur(8px);transition:all .15s;min-height:52px
+}
+.btn-ghost:hover{background:white;border-color:var(--pink)}
+
+/* Features strip */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:40px 20px;max-width:960px;margin:0 auto}
+.feat-card{
+  background:white;border:2px solid var(--pink-pale);border-radius:var(--r20);
+  padding:22px 18px;text-align:center;box-shadow:var(--shadow);
+  animation:fadeUp .5s ease both
+}
+.feat-icon{font-size:28px;margin-bottom:10px}
+.feat-title{font-weight:700;color:var(--pink-dark);margin-bottom:5px;font-size:15px}
+.feat-desc{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* About section */
+.about-section{max-width:760px;margin:0 auto;padding:20px 20px 60px}
+.about-card{background:white;border:2px solid var(--pink-pale);border-radius:var(--r20);padding:28px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.about-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--pink-soft),var(--lilac),var(--pink),var(--lilac),var(--pink-soft));background-size:300%;animation:shimmer 4s linear infinite;border-radius:var(--r20) var(--r20) 0 0}
+.about-story{font-size:13px;line-height:1.85;color:var(--text);display:flex;flex-direction:column;gap:12px}
+.disclaimer-box{background:#fffbf0;border:2px solid #f5d88a;border-radius:var(--r12);padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+.purpose-box{background:#f0f8ff;border:2px solid #b8d8f5;border-radius:var(--r12);padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+.crisis-box{background:var(--lilac-pale);border:2px solid #d4b8e8;border-radius:var(--r12);padding:14px 16px;margin-top:16px}
+.crisis-item{display:flex;align-items:center;gap:10px;background:white;border:2px solid #d4b8e8;border-radius:var(--r12);padding:10px 12px;margin-top:8px}
+
+/* ─── AUTH MODAL ─────────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(61,26,46,.4);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:white;border:2px solid var(--pink-soft);border-radius:var(--r20);padding:28px 22px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(201,64,128,.25);animation:popIn .3s ease;position:relative;max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'Noto Serif JP',serif;color:var(--pink-dark);font-size:22px;margin-bottom:4px;text-align:center}
+.modal-sub{font-size:11px;color:var(--muted);text-align:center;margin-bottom:20px;font-weight:600;letter-spacing:.1em}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r12);padding:11px 13px;font-size:15px;font-weight:600;color:var(--text);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pink)}
+.field textarea{resize:none;height:60px}
+.avatar-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.avatar-btn{width:38px;height:38px;font-size:18px;border-radius:50%;border:2.5px solid var(--pink-pale);background:#fff5f9;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.avatar-btn.sel{border-color:var(--pink-dark);background:var(--pink-pale);transform:scale(1.15)}
+.focus-chips{display:flex;flex-wrap:wrap;gap:6px}
+.focus-chip{background:var(--pink-pale);border:2px solid var(--pink-soft);color:var(--text);border-radius:var(--r99);padding:5px 11px;font-size:11px;font-weight:700;transition:all .15s}
+.focus-chip.sel{background:var(--pink);border-color:var(--pink-dark);color:white}
+.auth-toggle{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+.auth-toggle span{color:var(--pink);cursor:pointer;font-weight:700}
+.auth-toggle span:hover{color:var(--pink-dark)}
+.error-msg{background:#fff0f3;border:2px solid #ffc0cb;border-radius:var(--r8);padding:8px 12px;font-size:12px;color:#c00040;margin-bottom:10px;font-weight:600}
+
+/* ─── APP SHELL ──────────────────────────────────────────────────── */
+#app{min-height:100vh;display:flex;flex-direction:column;display:none}
+#app.active{display:flex}
+.app-header{
+  background:linear-gradient(150deg,#ffe0ef,#fdd0e4,#f8c0da);
+  border-bottom:2px solid var(--pink-soft);padding:10px 20px;
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;gap:12px
+}
+.app-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink-soft),var(--lilac),var(--pink),var(--lilac),var(--pink-soft));background-size:300%;animation:shimmer 4s linear infinite}
+.hdr-avatar{width:44px;height:44px;border-radius:50%;background:white;border:2.5px solid var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 10px rgba(232,96,154,.2);animation:float 4s ease-in-out infinite;flex-shrink:0}
+.hdr-info{flex:1;min-width:0}
+.hdr-greeting{font-size:clamp(13px,3vw,17px);color:var(--pink-dark);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-tagline{font-size:9px;color:var(--pink);opacity:.7;letter-spacing:.1em;font-weight:600}
+.hdr-stats{display:flex;gap:6px;flex-shrink:0}
+.stat-pill{background:rgba(255,255,255,.85);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:4px 10px;text-align:center;min-width:44px}
+.stat-val{font-size:14px;color:var(--pink-dark);font-weight:700;line-height:1}
+.stat-lbl{font-family:'Space Mono',monospace;font-size:6px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+
+/* ─── NAV ────────────────────────────────────────────────────────── */
+.app-nav{
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
+  border-top:2px solid var(--pink-pale);
+  display:flex;position:fixed;bottom:0;left:0;right:0;z-index:100;
+  box-shadow:0 -4px 20px rgba(232,96,154,.1)
+}
+@media(min-width:640px){
+  .app-nav{position:sticky;top:58px;border-top:none;border-bottom:2px solid var(--pink-pale);box-shadow:0 3px 14px rgba(232,96,154,.08)}
+}
+.nav-btn{
+  flex:1;background:none;border:none;border-top:3px solid transparent;
+  padding:9px 2px 7px;font-size:7.5px;font-weight:700;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-height:60px;transition:color .2s;position:relative
+}
+.nav-btn.active{color:var(--pink-dark);border-top-color:var(--pink)}
+.nav-icon{font-size:19px;line-height:1}
+.nav-badge{position:absolute;top:7px;right:calc(50% - 16px);background:#ff4d6d;color:white;font-size:7px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;animation:pulse 2s ease-in-out infinite}
+@media(min-width:640px){.nav-btn{border-top:none;border-bottom:3px solid transparent;padding:10px 12px;font-size:10px;flex-direction:row;gap:5px;min-height:auto}.nav-btn.active{border-bottom-color:var(--pink)}.nav-badge{top:6px}}
+
+/* ─── MAIN CONTENT ───────────────────────────────────────────────── */
+.app-main{flex:1;padding-bottom:72px}
+@media(min-width:640px){.app-main{padding-bottom:16px}}
+.page{display:none;animation:fadeUp .35s ease both}
+.page.active{display:block}
+.page-wrap{max-width:920px;margin:0 auto;padding:12px 14px}
+
+/* ─── DIVIDER ────────────────────────────────────────────────────── */
+.divider{display:flex;align-items:center;gap:8px;margin:14px 0 10px;opacity:.4}
+.div-line{flex:1;height:1px;background:linear-gradient(to right,transparent,var(--pink))}
+.div-line.r{background:linear-gradient(to left,transparent,var(--pink))}
+.div-text{font-size:10px;font-weight:700;letter-spacing:.15em;color:var(--pink);display:flex;align-items:center;gap:4px}
+
+/* ─── TODAY PAGE ─────────────────────────────────────────────────── */
+.insight-banner{padding:10px 14px 0;max-width:920px;margin:0 auto}
+.insight-card{background:linear-gradient(135deg,var(--pink-blush),#fde8f4);border:2px solid var(--pink-soft);border-radius:var(--r16);padding:13px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 12px rgba(232,96,154,.1)}
+.diary-band{background:var(--pink-blush);border-bottom:2px solid var(--pink-pale);padding:12px 14px;max-width:920px;margin:10px auto 0}
+.diary-date{font-size:14px;font-weight:700;color:var(--pink-dark);border-bottom:2px dotted var(--pink-soft);padding-bottom:2px;cursor:pointer;display:inline-block}
+.diary-note{width:100%;background:none;border:none;border-bottom:2px dotted var(--pink-soft);font-size:15px;font-weight:500;color:var(--text);padding:6px 2px;outline:none;resize:none;height:32px;overflow:hidden;margin-top:8px}
+.diary-note::placeholder{color:var(--muted);font-style:italic}
+.mood-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mood-btn{width:38px;height:38px;font-size:18px;border-radius:50%;background:var(--pink-pale);border:2.5px solid var(--pink-soft);transition:all .15s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mood-btn.sel{border-color:var(--pink-dark);background:white;transform:scale(1.18);box-shadow:0 0 0 3px var(--pink-pale)}
+.save-row{display:flex;align-items:center;gap:12px;padding:10px 14px;max-width:920px;margin:0 auto}
+.two-col{display:grid;grid-template-columns:1fr;gap:12px;max-width:920px;margin:0 auto;padding:0 14px}
+@media(min-width:740px){.two-col{grid-template-columns:1fr 280px}}
+.domain-card{background:white;border:2px solid var(--pink-pale);border-radius:var(--r16);padding:12px;box-shadow:0 2px 8px rgba(232,96,154,.06);position:relative;overflow:hidden;animation:fadeUp .3s ease both}
+.domain-card-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.domain-name{font-size:13px;font-weight:700;flex:1;min-width:0}
+.score-duo{display:flex;gap:8px;flex-shrink:0}
+.score-item{display:flex;flex-direction:column;align-items:center;gap:1px}
+.score-lbl{font-family:'Space Mono',monospace;font-size:6px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.score-val{font-size:16px;font-weight:700;line-height:1}
+.sliders-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:360px){.sliders-grid{grid-template-columns:1fr}}
+.slider-wrap label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:6px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;outline:none;cursor:pointer;border-radius:99px}
+input[type=range].imp{background:linear-gradient(to right,var(--pink) var(--p,50%),var(--pink-pale) var(--p,50%))}
+input[type=range].aln{background:linear-gradient(to right,var(--lilac) var(--p,50%),var(--lilac-pale) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer}
+input[type=range].imp::-webkit-slider-thumb{border:2.5px solid var(--pink)}
+input[type=range].aln::-webkit-slider-thumb{border:2.5px solid var(--lilac-dark)}
+.sidebar{display:flex;flex-direction:column;gap:10px}
+.score-card{background:linear-gradient(140deg,#fff5f9,#fde8f2,#fad8ea);border:2px solid var(--pink-soft);border-radius:var(--r20);padding:16px 15px;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(232,96,154,.18)}
+.score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--pink-soft),var(--lilac),var(--pink),var(--lilac),var(--pink-soft));background-size:300%;animation:shimmer 4s linear infinite;border-radius:var(--r20) var(--r20) 0 0}
+.big-score{font-family:'Noto Serif JP',serif;font-size:clamp(48px,12vw,66px);line-height:.9;transition:color .5s;margin-bottom:4px}
+.verdict-badge{display:inline-block;border-radius:var(--r99);padding:3px 10px;font-size:10px;font-weight:700;border:2px solid;margin-bottom:6px}
+.breakdown-card,.mini-trend-card{background:white;border:2px solid var(--pink-pale);border-radius:var(--r12);padding:12px 11px;box-shadow:0 2px 6px rgba(232,96,154,.06)}
+.gap-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.gap-lbl{font-size:8px;font-weight:600;color:var(--muted);width:64px;text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gap-track{flex:1;height:7px;background:var(--pink-pale);border-radius:var(--r99);overflow:hidden}
+.gap-fill{height:100%;border-radius:var(--r99);transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.gap-num{font-size:10px;font-weight:700;width:20px;text-align:right;flex-shrink:0}
+.add-domain-box{background:var(--pink-blush);border:2px dashed var(--pink-soft);border-radius:var(--r12);padding:10px;margin-top:10px;display:flex;gap:8px}
+.restore-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:5px 10px;font-size:11px;font-weight:700;color:var(--text);display:inline-flex;align-items:center;gap:4px;transition:all .2s;min-height:34px}
+.chip:hover{border-color:var(--pink);background:white;color:var(--pink-dark)}
+
+/* ─── TRENDS PAGE ────────────────────────────────────────────────── */
+.trends-card{background:linear-gradient(135deg,var(--pink-blush),#fde8f4);border:2px solid var(--pink-soft);border-radius:var(--r20);padding:16px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.chart-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chart-tab{background:white;color:var(--muted);border:2px solid var(--pink-pale);border-radius:var(--r99);padding:5px 12px;font-size:11px;font-weight:700;transition:all .2s;min-height:30px}
+.chart-tab.active{background:linear-gradient(135deg,var(--pink),var(--lilac));color:white;border-color:transparent}
+.chart-wrap{background:white;border:2px solid var(--pink-pale);border-radius:var(--r12);padding:10px 6px 6px 30px;position:relative}
+.chart-svg{display:block;width:100%;overflow:visible}
+.milestone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.milestone-card{background:white;border:2px solid var(--pink-pale);border-radius:var(--r12);padding:10px 11px;animation:fadeUp .3s ease both}
+.milestone-icon{font-size:18px;margin-bottom:4px}
+.milestone-lbl{font-family:'Space Mono',monospace;font-size:6px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.milestone-val{font-size:14px;font-weight:700;color:var(--pink-dark);line-height:1.2}
+.milestone-sub{font-size:9px;color:var(--muted);margin-top:2px}
+
+/* ─── JOURNAL PAGE ───────────────────────────────────────────────── */
+.entry-card{background:white;border:2px solid var(--pink-pale);border-radius:var(--r16);padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(232,96,154,.07);animation:fadeUp .3s ease both;position:relative;overflow:hidden}
+.entry-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.entry-date{font-size:14px;font-weight:700;color:var(--pink-dark)}
+.score-badge{font-size:11px;padding:2px 8px;border:2px solid;border-radius:var(--r99);font-weight:700}
+.entry-note{font-size:12px;font-style:italic;color:var(--pink-dark);border-left:3px solid var(--pink-soft);padding-left:8px;margin-bottom:6px;line-height:1.6}
+.domain-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.domain-chip{display:flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:3px 7px;border:2px solid var(--pink-pale);border-radius:var(--r99);color:var(--muted);background:var(--pink-blush)}
+
+/* ─── VALUES PAGE ────────────────────────────────────────────────── */
+.values-pick-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.val-btn{background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:7px 13px;font-size:12px;font-weight:700;color:var(--text);transition:all .15s;min-height:36px}
+.val-btn.sel{background:linear-gradient(135deg,var(--pink),var(--lilac));border-color:transparent;color:white}
+.val-btn:disabled{opacity:.4;cursor:not-allowed}
+.rank-item{background:white;border:2px solid var(--pink-pale);border-radius:var(--r12);padding:10px 11px;display:flex;align-items:center;gap:8px;margin-bottom:8px;border-left:5px solid}
+.rank-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0}
+.rank-move{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.rank-move button{background:white;border:1.5px solid var(--pink-soft);border-radius:4px;width:26px;height:20px;font-size:9px;color:var(--pink);transition:all .15s}
+.rank-move button:hover:not(:disabled){background:var(--pink-pale);border-color:var(--pink)}
+.rank-move button:disabled{opacity:.3;cursor:not-allowed}
+
+/* ─── RECS PAGE ──────────────────────────────────────────────────── */
+.recs-grid{display:grid;grid-template-columns:1fr;gap:9px}
+@media(min-width:520px){.recs-grid{grid-template-columns:1fr 1fr}}
+.rec-card,.pattern-card{background:white;border:2px solid var(--pink-pale);border-radius:var(--r12);padding:13px;animation:fadeUp .3s ease both;box-shadow:0 2px 7px rgba(232,96,154,.07)}
+.wf-card{background:linear-gradient(135deg,#fff0f8,#fde4f2);border:2px solid var(--pink-soft);border-radius:var(--r16);padding:14px 15px 12px;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:0 3px 14px rgba(232,96,154,.12)}
+.wf-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),var(--lilac),var(--pink));background-size:200%;animation:shimmer 3s linear infinite;border-radius:var(--r16) var(--r16) 0 0}
+.priority-tag{border-radius:var(--r99);padding:3px 8px;font-family:'Space Mono',monospace;font-size:7px;font-weight:700}
+.priority-tag.high{background:#fff0f3;color:#ff4d6d;border:1.5px solid #ffc0cb}
+.priority-tag.medium{background:var(--pink-pale);color:var(--pink-dark);border:1.5px solid var(--pink-soft)}
+.priority-tag.low{background:var(--lilac-pale);color:var(--lilac-dark);border:1.5px solid #d4b8e8}
+
+/* ─── ALERTS PAGE ────────────────────────────────────────────────── */
+.alert-item{border:2px solid;border-radius:var(--r12);padding:12px 13px;margin-bottom:9px;display:flex;gap:10px;animation:fadeUp .3s ease both}
+.alert-item.crit{border-color:#ffc0cb;background:#fff5f7}
+.alert-item.warn{border-color:var(--pink-soft);background:#fff8fb}
+
+/* ─── TOAST ──────────────────────────────────────────────────────── */
+.toast{position:fixed;top:80px;right:20px;z-index:999;background:white;border:2px solid var(--pink-soft);border-radius:var(--r12);padding:10px 16px;font-size:13px;font-weight:700;color:var(--pink-dark);box-shadow:0 8px 28px rgba(232,96,154,.2);display:flex;align-items:center;gap:8px;animation:slideIn .3s ease;opacity:1;transition:opacity .3s}
+.toast.gone{opacity:0}
+
+/* ─── LOADING ────────────────────────────────────────────────────── */
+.loading-dots{display:flex;gap:5px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--pink-soft);animation:pulse .9s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.15s}
+.dot:nth-child(3){animation-delay:.3s}
+.spinner{width:24px;height:24px;border:3px solid var(--pink-pale);border-top-color:var(--pink);border-radius:50%;animation:spin .7s linear infinite}
+
+/* ─── SEIGAIHA PATTERN ───────────────────────────────────────────── */
+.seigaiha{position:absolute;inset:0;opacity:.04;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Cpath d='M0 20 Q0 5 15 5 Q30 5 30 20' fill='none' stroke='%23e8609a' stroke-width='0.8'/%3E%3Cpath d='M-15 20 Q-15 5 0 5 Q15 5 15 20' fill='none' stroke='%23e8609a' stroke-width='0.8'/%3E%3C/svg%3E");background-repeat:repeat}
+
+/* ─── MISC UTILS ─────────────────────────────────────────────────── */
+.text-center{text-align:center}
+.muted{color:var(--muted)}
+.pink{color:var(--pink-dark)}
+.small{font-size:11px}
+.bold{font-weight:700}
+.italic{font-style:italic}
+.flex{display:flex}
+.items-center{align-items:center}
+.gap8{gap:8px}
+.mt8{margin-top:8px}
+.mt12{margin-top:12px}
+.mb8{margin-bottom:8px}
+.empty-state{text-align:center;padding:48px 14px}
+.empty-icon{font-size:40px;margin-bottom:12px;animation:float 2.5s ease-in-out infinite;display:block}
+.seigaiha-bg{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Cpath d='M0 20 Q0 5 15 5 Q30 5 30 20' fill='none' stroke='%23e8609a' stroke-width='0.8'/%3E%3C/svg%3E");opacity:.04;pointer-events:none}
+
+/* ─── TRACK MODE SELECTOR ───────────────────────────────────────── */
+.track-mode-banner{background:white;border:2px solid var(--pink-pale);border-radius:var(--r20);padding:18px 16px;margin:0 12px 12px;box-shadow:var(--shadow);animation:fadeUp .4s ease both}
+.track-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.track-mode-card{background:var(--pink-blush);border:2.5px solid var(--pink-pale);border-radius:var(--r16);padding:14px 8px;text-align:center;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit}
+.track-mode-card:hover{border-color:var(--pink-soft);background:var(--pink-pale);transform:translateY(-2px)}
+.track-mode-card.active{border-color:var(--pink);background:linear-gradient(135deg,var(--pink-pale),var(--lilac-pale));box-shadow:0 4px 16px rgba(232,96,154,.2)}
+.track-mode-icon{font-size:24px}
+.track-mode-label{font-size:12px;font-weight:700;color:var(--pink-dark)}
+.track-mode-desc{font-size:10px;color:var(--muted);font-weight:500}
+
+/* ─── DBT DIARY CARD ────────────────────────────────────────────── */
+.dbt-card{background:white;border:2px solid #c8e6c9;border-radius:var(--r20);padding:18px 16px;margin:0 12px 12px;box-shadow:0 4px 24px rgba(100,180,100,.1);animation:fadeUp .4s ease both;position:relative;overflow:hidden}
+.dbt-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#81c784,#a5d6a7,#c8e6c9,#a5d6a7,#81c784);background-size:300%;animation:shimmer 4s linear infinite;border-radius:var(--r20) var(--r20) 0 0}
+.dbt-section-title{font-size:12px;font-weight:700;color:#2e7d32;margin-bottom:10px;letter-spacing:.02em}
+.dbt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.dbt-item{background:#f1f8e9;border:1.5px solid #c8e6c9;border-radius:var(--r12);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.dbt-item-label{font-size:11px;font-weight:700;color:#33691e;display:flex;align-items:center;gap:5px}
+.dbt-rating{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.dbt-rating-btn{width:26px;height:26px;border-radius:50%;border:1.5px solid #a5d6a7;background:white;font-size:10px;font-weight:700;color:#558b2f;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0;font-family:inherit}
+.dbt-rating-btn.sel{background:#81c784;border-color:#4caf50;color:white}
+.dbt-rating-btn:hover{background:#c8e6c9}
+.dbt-skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px}
+.dbt-skill-item{display:flex;align-items:center;gap:8px;background:#f1f8e9;border:1.5px solid #c8e6c9;border-radius:var(--r12);padding:9px 11px;cursor:pointer;transition:all .12s}
+.dbt-skill-item:hover{background:#dcedc8;border-color:#aed581}
+.dbt-skill-item.checked{background:#c8e6c9;border-color:#66bb6a}
+.dbt-skill-check{width:18px;height:18px;border-radius:4px;border:2px solid #81c784;background:white;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .12s}
+.dbt-skill-item.checked .dbt-skill-check{background:#4caf50;border-color:#388e3c;color:white}
+.dbt-skill-label{font-size:11px;font-weight:600;color:#33691e;line-height:1.3}
+
+/* ─── DBT in Trends ─────────────────────────────────────────────── */
+.dbt-trends-card{background:white;border:2px solid #c8e6c9;border-radius:var(--r20);padding:18px 16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(100,180,100,.1);position:relative;overflow:hidden}
+.dbt-trends-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#81c784,#a5d6a7,#c8e6c9,#a5d6a7,#81c784);background-size:300%;animation:shimmer 4s linear infinite;border-radius:var(--r20) var(--r20) 0 0}
+.dbt-history-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1.5px solid #e8f5e9}
+.dbt-history-row:last-child{border-bottom:none}
+.dbt-history-date{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);min-width:52px;padding-top:2px}
+.dbt-history-chips{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.dbt-chip{font-size:9px;font-weight:700;border-radius:var(--r99);padding:2px 7px;border:1.5px solid}
+.dbt-chip-emotion{background:#e8f5e9;border-color:#a5d6a7;color:#2e7d32}
+.dbt-chip-urge{background:#fff3e0;border-color:#ffcc80;color:#e65100}
+.dbt-chip-skill{background:#e1f5fe;border-color:#81d4fa;color:#01579b}
+</style>
+</head>
+<body>
+
+<!-- ─── FALLING PETALS ─────────────────────────────────────────── -->
+<div id="petals" aria-hidden="true"></div>
+
+<!-- ─── LANDING ───────────────────────────────────────────────── -->
+<div id="landing" class="view active">
+  <section class="hero">
+    <div class="hero-bg-torii" aria-hidden="true">
+      <svg width="220" height="200" viewBox="0 0 60 54" fill="none">
+        <rect x="3" y="8" width="54" height="5" rx="2.5" fill="#c94080" opacity=".9"/>
+        <rect x="7" y="13" width="46" height="3.5" rx="1.5" fill="#c94080" opacity=".7"/>
+        <rect x="10" y="16" width="4" height="38" rx="2" fill="#c94080" opacity=".85"/>
+        <rect x="46" y="16" width="4" height="38" rx="2" fill="#c94080" opacity=".85"/>
+        <path d="M3 8 Q30 2 57 8" stroke="#c94080" stroke-width="1.5" fill="none" opacity=".5"/>
+      </svg>
+    </div>
+    <div class="hero-bg-fuji" aria-hidden="true">
+      <svg viewBox="0 0 200 100" fill="none" style="width:100%">
+        <path d="M0 100 Q50 100 80 55 L100 20 L120 55 Q150 100 200 100Z" fill="#f5b8d0" opacity=".3"/>
+        <path d="M88 42 Q100 30 112 42" stroke="white" stroke-width="3" fill="none" opacity=".6"/>
+      </svg>
+    </div>
+    <svg class="hero-sakura" viewBox="0 0 40 40" fill="none">
+      <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85"/>
+      <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(72 20 20)"/>
+      <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(144 20 20)"/>
+      <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(216 20 20)"/>
+      <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(288 20 20)"/>
+      <circle cx="20" cy="20" r="3.5" fill="#fde8f4" stroke="#e8609a" stroke-width=".8"/>
+      <circle cx="20" cy="20" r="1.5" fill="#e8609a"/>
+    </svg>
+    <div class="hero-kanji">よしゅく</div>
+    <h1>Yoshuku</h1>
+    <p class="hero-tagline">Pre-celebrate your future self into existence</p>
+    <p class="hero-sub">YOSHUKU · KAIZEN · ONE GOOD DEED A DAY</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="openAuth('register')">Begin Your Journey ♡</button>
+      <button class="btn-ghost" onclick="openAuth('login')">Sign In</button>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <div class="features">
+    <div class="feat-card" style="animation-delay:.05s">
+      <div class="feat-icon">📊</div>
+      <div class="feat-title">Values Alignment Score</div>
+      <div class="feat-desc">See in real time how well your life reflects what truly matters to you</div>
+    </div>
+    <div class="feat-card" style="animation-delay:.1s">
+      <div class="feat-icon">📈</div>
+      <div class="feat-title">Journey Trends</div>
+      <div class="feat-desc">Beautiful graphs showing your mood, score, and domain alignment over time</div>
+    </div>
+    <div class="feat-card" style="animation-delay:.15s">
+      <div class="feat-icon">✨</div>
+      <div class="feat-title">AI Yoshuku Insights</div>
+      <div class="feat-desc">Claude AI crafts poetic, personal reflections to help you pre-celebrate your becoming</div>
+    </div>
+    <div class="feat-card" style="animation-delay:.2s">
+      <div class="feat-icon">🗄️</div>
+      <div class="feat-title">Real Database</div>
+      <div class="feat-desc">Your journal lives on a server — sign in from any device, your data is always there</div>
+    </div>
+  </div>
+
+  <!-- About section -->
+  <div class="about-section">
+    <div class="about-card">
+      <div class="seigaiha-bg"></div>
+      <div style="text-align:center;margin-bottom:18px;position:relative">
+        <svg style="width:36px;height:36px;animation:float 3s ease-in-out infinite;display:inline-block;margin-bottom:8px" viewBox="0 0 40 40" fill="none">
+          <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85"/>
+          <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(72 20 20)"/>
+          <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(144 20 20)"/>
+          <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(216 20 20)"/>
+          <ellipse cx="20" cy="12" rx="5" ry="9" fill="#f9d0e0" stroke="#e8609a" stroke-width=".7" opacity=".85" transform="rotate(288 20 20)"/>
+          <circle cx="20" cy="20" r="3.5" fill="#fde8f4" stroke="#e8609a" stroke-width=".8"/>
+          <circle cx="20" cy="20" r="1.5" fill="#e8609a"/>
+        </svg>
+        <h2 style="font-family:'Noto Serif JP',serif;color:var(--pink-dark);font-size:22px;margin-bottom:4px">The Story Behind Yoshuku</h2>
+        <p style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.1em">BY SABRINA MEDELLIN</p>
+      </div>
+      <div class="about-story" style="position:relative">
+        <p>My name is <strong>Sabrina Medellin</strong>, and I built this app from one of the hardest seasons of my life — and my stubborn, absolute refusal to stay there. 💕</p>
+        <div style="background:white;border:2px solid var(--pink-pale);border-radius:12px;padding:14px 16px;border-left:5px solid var(--pink)">
+          <p>I've been living with <strong>depression</strong> for decades. Not the kind that comes and goes — the kind that moves in, rearranges your furniture, and acts like it owns the place. For so many years I felt like I was surviving my own life rather than living it. I also have <strong>borderline personality disorder</strong>, <strong>bipolar 2</strong>, and <strong>C-PTSD</strong>.</p>
+        </div>
+        <p>I share that not to be dramatic, but because I want you to know: if <em>I</em> found something that cut through the fog and gave me even a little clarity and hope — it just might reach you too. 🫶</p>
+        <p>I discovered <strong>Yoshuku</strong> — a Japanese concept of joyfully, deliberately celebrating your desired future <em>before</em> it arrives. And <strong>Kaizen</strong> — 1% better, every single day. Not a dramatic transformation. Not waking up fixed. Just one tiny, real, honest step. And slowly, those steps started to add up.</p>
+        <p>What changed everything was realizing my suffering wasn't random. When I mapped what I <em>valued</em> against how I was actually <em>living</em> — there was a painful gap. Closing that gap, even a little, made the fog lift just enough. That's what Yoshuku is built to help you do. 🌸</p>
+        <div style="background:linear-gradient(135deg,var(--pink-pale),var(--lilac-pale));border:2px solid var(--pink-soft);border-radius:12px;padding:14px;text-align:center">
+          <p style="font-size:14px;color:var(--pink);font-weight:700;margin-bottom:4px">Yoshuku · Kaizen</p>
+          <p style="font-size:11px;color:var(--muted);font-style:italic;line-height:1.7">"celebrate who you're already becoming —<br/>then grow into it, 1% at a time." 🌱</p>
+        </div>
+        <div class="disclaimer-box">
+          <span style="font-size:20px;flex-shrink:0">⚠️</span>
+          <div>
+            <p style="font-size:12px;font-weight:700;color:#8a6000;margin-bottom:4px">Not Medical Advice</p>
+            <p style="font-size:11px;color:#7a5800;line-height:1.7">Yoshuku is a personal journaling and values-reflection tool — <strong>not</strong> a substitute for professional mental health care or medical treatment. This app is designed to help you align your actions with your values for a more fulfilling life. If you're struggling, please reach out to a qualified professional. 💛</p>
+          </div>
+        </div>
+        <div class="purpose-box">
+          <span style="font-size:20px;flex-shrink:0">🧭</span>
+          <div>
+            <p style="font-size:12px;font-weight:700;color:#2060a0;margin-bottom:4px">What This Is For</p>
+            <p style="font-size:11px;color:#1a4a80;line-height:1.7">A more fulfilling life comes from <strong>closing the gap between what you value and how you're actually living</strong>. When they align, you feel whole. When they don't, you feel lost — even if everything looks fine. Yoshuku helps you see that gap, celebrate your progress, and take one small step forward every day. 🌊</p>
+          </div>
+        </div>
+        <div class="crisis-box">
+          <p style="font-size:11px;font-weight:700;color:var(--lilac-dark);margin-bottom:8px">💜 If you're in crisis right now</p>
+          <div class="crisis-item"><span style="font-size:18px">📞</span><div><div style="font-size:13px;font-weight:700">Call or Text 988</div><div style="font-size:10px;color:var(--muted)">Suicide & Crisis Lifeline · 24/7</div></div></div>
+          <div class="crisis-item"><span style="font-size:18px">💬</span><div><div style="font-size:13px;font-weight:700">Text HOME to 741741</div><div style="font-size:10px;color:var(--muted)">Crisis Text Line · 24/7</div></div></div>
+          <p style="font-size:11px;color:var(--lilac-dark);text-align:center;margin-top:8px;font-style:italic;font-weight:600">Reaching out is brave 🫶</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- #landing -->
+
+<!-- ─── AUTH MODAL ─────────────────────────────────────────────────── -->
+<div id="authModal" class="modal-overlay" onclick="if(event.target===this)closeAuth()">
+  <div class="modal">
+    <div class="seigaiha-bg"></div>
+    <div style="position:relative">
+      <button onclick="closeAuth()" style="position:absolute;top:-6px;right:-6px;background:none;border:2px solid var(--pink-pale);border-radius:50%;width:30px;height:30px;font-size:12px;color:var(--muted)">✕</button>
+      <div id="authContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── APP SHELL ──────────────────────────────────────────────────── -->
+<div id="app">
+  <!-- Header -->
+  <header class="app-header" id="appHeader">
+    <div class="hdr-avatar" id="hdrAvatar">🌸</div>
+    <div class="hdr-info">
+      <div class="hdr-greeting" id="hdrGreeting">Good morning ☀️</div>
+      <div class="hdr-tagline">Yoshuku · Kaizen · One Good Deed a Day</div>
+    </div>
+    <div class="hdr-stats">
+      <div class="stat-pill" id="scoreChip" style="display:none">
+        <div class="stat-val" id="scoreChipVal" style="color:var(--pink-dark)">—</div>
+        <div class="stat-lbl">Aligned</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-val" id="streakChipVal">0🌸</div>
+        <div class="stat-lbl">Streak</div>
+      </div>
+    </div>
+    <button onclick="logout()" style="background:none;border:2px solid var(--pink-pale);border-radius:var(--r99);padding:5px 10px;font-size:10px;font-weight:700;color:var(--muted);margin-left:4px;flex-shrink:0">Sign Out</button>
+  </header>
+
+  <!-- Nav -->
+  <nav class="app-nav" id="appNav">
+    <button class="nav-btn active" data-page="today" onclick="goPage('today')">
+      <span class="nav-icon">✿</span><span>Today</span>
+    </button>
+    <button class="nav-btn" data-page="trends" onclick="goPage('trends')">
+      <span class="nav-icon">📈</span><span>Trends</span>
+    </button>
+    <button class="nav-btn" data-page="journal" onclick="goPage('journal')">
+      <span class="nav-icon">🌸</span><span>Journal</span>
+    </button>
+    <button class="nav-btn" data-page="values" onclick="goPage('values')">
+      <span class="nav-icon">💎</span><span>Values</span>
+    </button>
+    <button class="nav-btn" data-page="recs" onclick="goPage('recs');maybeGenRecs()">
+      <span class="nav-icon">✦</span><span>For You</span>
+    </button>
+    <button class="nav-btn" data-page="alerts" onclick="goPage('alerts')">
+      <span class="nav-icon">💌</span><span>Alerts</span>
+      <span class="nav-badge" id="alertBadge" style="display:none">!</span>
+    </button>
+  </nav>
+
+  <!-- Main -->
+  <main class="app-main">
+    <!-- TODAY -->
+    <div id="page-today" class="page active">
+      <div class="insight-banner">
+        <div class="insight-card">
+          <div style="width:38px;height:38px;border-radius:50%;border:2.5px solid var(--pink);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;color:var(--pink)">Yay!</div>
+          <div style="flex:1;min-width:0">
+            <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--muted);margin-bottom:4px;text-transform:uppercase">Today's Yoshuku Insight</p>
+            <div id="insightContent"><p style="font-size:11px;color:var(--muted);font-weight:600">Save your first entry to unlock insights 💕</p></div>
+            <div id="insightFooter" style="display:none;display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+              <span style="font-size:8px;color:var(--muted);font-weight:600">✦ Claude AI · private</span>
+              <button onclick="refreshInsight()" style="background:none;border:2px solid var(--pink-pale);border-radius:var(--r99);padding:2px 9px;font-size:11px;font-weight:700;color:var(--muted);min-height:28px">↻</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK MODE SELECTOR -->
+      <div class="track-mode-banner">
+        <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--muted);margin-bottom:12px;text-transform:uppercase;text-align:center">✦ What do you want to track today?</p>
+        <div class="track-mode-grid">
+          <button class="track-mode-card" id="tmDBT" onclick="setTrackMode('dbt')" title="DBT Diary Card">
+            <div class="track-mode-icon">🌿</div>
+            <div class="track-mode-label">DBT Diary Card</div>
+            <div class="track-mode-desc">Emotions, skills & urges</div>
+          </button>
+          <button class="track-mode-card" id="tmValues" onclick="setTrackMode('values')" title="Values Alignment">
+            <div class="track-mode-icon">💎</div>
+            <div class="track-mode-label">Values Alignment</div>
+            <div class="track-mode-desc">How well you're living it</div>
+          </button>
+          <button class="track-mode-card" id="tmBoth" onclick="setTrackMode('both')" title="Both">
+            <div class="track-mode-icon">✨</div>
+            <div class="track-mode-label">Both</div>
+            <div class="track-mode-desc">Full check-in</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="diary-band">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="diaryDateDisplay" class="diary-date" onclick="toggleDateEdit()">Friday, 07/03/2026</span>
+          <input type="date" id="diaryDateInput" style="display:none;background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:5px 10px;font-size:14px;font-weight:600;color:var(--text);outline:none" onblur="applyDate(this.value)"/>
+        </div>
+        <textarea id="diaryNote" class="diary-note" placeholder="How was today? ✨" rows="1"></textarea>
+        <div class="mood-row">
+          <span style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:700;text-transform:uppercase">Mood</span>
+          <button class="mood-btn" data-mood="0" onclick="setMood(0)">😔</button>
+          <button class="mood-btn" data-mood="1" onclick="setMood(1)">😕</button>
+          <button class="mood-btn" data-mood="2" onclick="setMood(2)">😐</button>
+          <button class="mood-btn" data-mood="3" onclick="setMood(3)">🙂</button>
+          <button class="mood-btn" data-mood="4" onclick="setMood(4)">🥰</button>
+          <span id="moodLabel" style="font-size:13px;color:var(--pink-dark);font-weight:700"></span>
+        </div>
+      </div>
+
+      <!-- DBT DIARY CARD SECTION -->
+      <div id="dbtSection" style="display:none">
+        <div class="dbt-card">
+          <div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">🌿 DBT Diary Card</div><div class="div-line r"></div></div>
+          <p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:16px;line-height:1.7">Track your emotions, urges, and DBT skills used today. Rate 0–5.</p>
+
+          <!-- Emotions -->
+          <div class="dbt-section-title">😶 Emotions <span style="font-size:10px;font-weight:500;color:var(--muted)">(0=none · 5=extreme)</span></div>
+          <div class="dbt-grid" id="dbtEmotions"></div>
+
+          <!-- Urges / Problem Behaviors -->
+          <div class="dbt-section-title" style="margin-top:16px">⚡ Urges & Problem Behaviors</div>
+          <div class="dbt-grid" id="dbtUrges"></div>
+
+          <!-- DBT Skills Used -->
+          <div class="dbt-section-title" style="margin-top:16px">🛠 DBT Skills Used Today</div>
+          <p style="font-size:10px;color:var(--muted);margin-bottom:10px">Check all skills you practiced:</p>
+          <div class="dbt-skills-grid" id="dbtSkills"></div>
+
+          <!-- Notes -->
+          <div class="dbt-section-title" style="margin-top:16px">📝 Notes</div>
+          <textarea id="dbtNotes" style="width:100%;background:var(--pink-blush);border:2px solid var(--pink-pale);border-radius:var(--r12);padding:10px 12px;font-size:13px;font-family:inherit;color:var(--text);outline:none;resize:vertical;min-height:70px" placeholder="Any reflections on your DBT practice today..."></textarea>
+        </div>
+      </div>
+
+      <div class="save-row">
+        <button class="btn-primary" onclick="saveEntry()" style="padding:11px 22px;font-size:13px">Save Entry ♡</button>
+        <span id="saveConfirm" style="color:var(--pink-dark);font-size:13px;font-weight:700;animation:popIn .3s ease;display:none">Saved! 🌸</span>
+      </div>
+
+      <div class="two-col" id="todayLayout">
+        <div id="domainsList"></div>
+        <div class="sidebar" id="sidebar"></div>
+      </div>
+    </div>
+
+    <!-- TRENDS -->
+    <div id="page-trends" class="page">
+      <div class="page-wrap">
+        <div id="trendsContent"></div>
+      </div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div id="page-journal" class="page">
+      <div class="page-wrap">
+        <div id="journalContent"></div>
+      </div>
+    </div>
+
+    <!-- VALUES -->
+    <div id="page-values" class="page">
+      <div class="page-wrap" id="valuesContent"></div>
+    </div>
+
+    <!-- RECS -->
+    <div id="page-recs" class="page">
+      <div class="page-wrap" id="recsContent"></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="page-alerts" class="page">
+      <div class="page-wrap" id="alertsContent"></div>
+    </div>
+  </main>
+</div><!-- #app -->
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const S = {
+  token: null, user: null,
+  domains: [], entries: [], coreValues: [],
+  mood: null, entryDate: todayISO(),
+  recs: null, recsLoaded: false,
+  trackMode: 'both',
+  dbtData: { emotions: {}, urges: {}, skills: [], notes: '' },
+  insightText: null
+};
+
+const MOODS = ['heavy','low','okay','good','glowing'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const RANK_COLORS = ['#c94080','#e8609a','#f5a623','#7bc67e','#6ab0de','#9b59b6','#e67e73','#5dade2','#a3cb73','#f0a500'];
+const ALL_VALUES = [
+  {label:'Authenticity',desc:'Being true to who you are'},{label:'Compassion',desc:'Caring deeply for others'},{label:'Courage',desc:'Acting despite fear'},{label:'Creativity',desc:'Expressing yourself uniquely'},{label:'Curiosity',desc:'Always wanting to learn'},{label:'Empathy',desc:'Understanding others feelings'},{label:'Family',desc:'Nurturing close bonds'},{label:'Freedom',desc:'Living on your own terms'},{label:'Forgiveness',desc:'Letting go of hurt'},{label:'Gratitude',desc:'Appreciating what you have'},{label:'Growth',desc:'Always becoming better'},{label:'Health',desc:'Caring for body & mind'},{label:'Honesty',desc:'Speaking your truth'},{label:'Hope',desc:'Believing things get better'},{label:'Humor',desc:'Finding laughter in life'},{label:'Independence',desc:'Standing on your own'},{label:'Integrity',desc:'Doing right when no one watches'},{label:'Joy',desc:'Choosing happiness'},{label:'Kindness',desc:'Treating all with gentleness'},{label:'Love',desc:'Giving & receiving love'},{label:'Loyalty',desc:'Showing up, always'},{label:'Mindfulness',desc:'Being present'},{label:'Patience',desc:'Trusting the process'},{label:'Peace',desc:'Inner calm above all'},{label:'Perseverance',desc:'Keeping going'},{label:'Purpose',desc:'Living with intention'},{label:'Resilience',desc:'Bouncing back'},{label:'Respect',desc:'Honoring self & others'},{label:'Self-care',desc:'Filling your own cup'},{label:'Service',desc:'Contributing to something bigger'},{label:'Spirituality',desc:'Connecting to something greater'},{label:'Trust',desc:'Building safe relationships'},{label:'Wisdom',desc:'Learning from everything'}
+];
+const DEFAULT_DOMAINS = [
+  {id:1,name:'Romantic Relationships',icon:'💑'},{id:2,name:'Leisure & Fun',icon:'🎵'},{id:3,name:'Job / Career',icon:'💼'},{id:4,name:'Friends',icon:'🫶'},{id:5,name:'Parenthood',icon:'🌱'},{id:6,name:'Mental Health',icon:'🧠'},{id:7,name:'Social & Environment',icon:'🌎'},{id:8,name:'Family',icon:'🏡'},{id:9,name:'Spirituality',icon:'✨'},{id:10,name:'Personal Growth',icon:'🦋'}
+];
+
+// ─── DBT DATA ─────────────────────────────────────────────────────────────────
+const DBT_EMOTIONS = [
+  {id:'sadness',label:'Sadness',icon:'😢'},{id:'anxiety',label:'Anxiety',icon:'😰'},{id:'anger',label:'Anger',icon:'😠'},
+  {id:'shame',label:'Shame',icon:'😞'},{id:'guilt',label:'Guilt',icon:'😔'},{id:'joy',label:'Joy',icon:'😊'},
+  {id:'fear',label:'Fear',icon:'😨'},{id:'disgust',label:'Disgust',icon:'🤢'},{id:'love',label:'Love',icon:'💗'},
+  {id:'loneliness',label:'Loneliness',icon:'🌧️'},{id:'hopeless',label:'Hopeless',icon:'🌑'},{id:'contentment',label:'Content',icon:'🌤️'}
+];
+const DBT_URGES = [
+  {id:'self_harm',label:'Self-harm urge',icon:'⚡'},{id:'substance',label:'Substance use',icon:'🌀'},
+  {id:'restrict',label:'Restrict eating',icon:'🍽️'},{id:'binge',label:'Binge eating',icon:'🫙'},
+  {id:'isolate',label:'Isolate',icon:'🚪'},{id:'aggression',label:'Aggression',icon:'💢'},
+  {id:'dissociate',label:'Dissociation',icon:'☁️'},{id:'impulsive',label:'Impulsive act',icon:'⚡'}
+];
+const DBT_SKILLS = [
+  {id:'wise_mind',label:'Wise Mind',cat:'Core Mindfulness'},{id:'observe',label:'Observe',cat:'Core Mindfulness'},
+  {id:'describe',label:'Describe',cat:'Core Mindfulness'},{id:'participate',label:'Participate',cat:'Core Mindfulness'},
+  {id:'tipp',label:'TIPP',cat:'Distress Tolerance'},{id:'accepts',label:'ACCEPTS',cat:'Distress Tolerance'},
+  {id:'self_soothe',label:'Self-Soothe',cat:'Distress Tolerance'},{id:'pros_cons',label:'Pros & Cons',cat:'Distress Tolerance'},
+  {id:'radical_accept',label:'Radical Acceptance',cat:'Distress Tolerance'},{id:'half_smile',label:'Half Smile',cat:'Distress Tolerance'},
+  {id:'opposite_action',label:'Opposite Action',cat:'Emotion Regulation'},{id:'check_facts',label:'Check the Facts',cat:'Emotion Regulation'},
+  {id:'please',label:'PLEASE',cat:'Emotion Regulation'},{id:'build_mastery',label:'Build Mastery',cat:'Emotion Regulation'},
+  {id:'dear_man',label:'DEAR MAN',cat:'Interpersonal'},{id:'give',label:'GIVE',cat:'Interpersonal'},
+  {id:'fast',label:'FAST',cat:'Interpersonal'},{id:'mindfulness_others',label:'Mindfulness of Others',cat:'Interpersonal'}
+];
+
+// ─── TRACK MODE ───────────────────────────────────────────────────────────────
+function setTrackMode(mode) {
+  S.trackMode = mode;
+  document.querySelectorAll('.track-mode-card').forEach(b=>b.classList.remove('active'));
+  const map = {dbt:'tmDBT', values:'tmValues', both:'tmBoth'};
+  if (map[mode]) document.getElementById(map[mode]).classList.add('active');
+  // Show/hide sections
+  const dbtSection = document.getElementById('dbtSection');
+  const domainsLayout = document.getElementById('todayLayout');
+  if (mode === 'dbt') {
+    dbtSection.style.display = '';
+    domainsLayout.style.display = 'none';
+  } else if (mode === 'values') {
+    dbtSection.style.display = 'none';
+    domainsLayout.style.display = '';
+  } else {
+    dbtSection.style.display = '';
+    domainsLayout.style.display = '';
+  }
+  localStorage.setItem('yoshuku_track_mode', mode);
+}
+
+function initTrackMode() {
+  const saved = localStorage.getItem('yoshuku_track_mode') || 'both';
+  setTrackMode(saved);
+  renderDBTCard();
+}
+
+// ─── DBT CARD RENDER ──────────────────────────────────────────────────────────
+function renderDBTCard() {
+  // Emotions
+  let eHtml = '';
+  DBT_EMOTIONS.forEach(em => {
+    const val = S.dbtData.emotions[em.id] ?? null;
+    eHtml += `<div class="dbt-item">
+      <div class="dbt-item-label">${em.icon} ${em.label}</div>
+      <div class="dbt-rating">${[0,1,2,3,4,5].map(n=>`<button class="dbt-rating-btn${val===n?' sel':''}" onclick="setDBTEmotion('${em.id}',${n})">${n}</button>`).join('')}</div>
+    </div>`;
+  });
+  document.getElementById('dbtEmotions').innerHTML = eHtml;
+
+  // Urges
+  let uHtml = '';
+  DBT_URGES.forEach(ur => {
+    const val = S.dbtData.urges[ur.id] ?? null;
+    uHtml += `<div class="dbt-item">
+      <div class="dbt-item-label">${ur.icon} ${ur.label}</div>
+      <div class="dbt-rating">${[0,1,2,3,4,5].map(n=>`<button class="dbt-rating-btn${val===n?' sel':''}" onclick="setDBTUrge('${ur.id}',${n})">${n}</button>`).join('')}</div>
+    </div>`;
+  });
+  document.getElementById('dbtUrges').innerHTML = uHtml;
+
+  // Skills
+  let sHtml = '';
+  DBT_SKILLS.forEach(sk => {
+    const checked = S.dbtData.skills.includes(sk.id);
+    sHtml += `<div class="dbt-skill-item${checked?' checked':''}" onclick="toggleDBTSkill('${sk.id}')">
+      <div class="dbt-skill-check">${checked?'✓':''}</div>
+      <div><div class="dbt-skill-label">${sk.label}</div><div style="font-size:9px;color:#558b2f;font-family:'Space Mono',monospace">${sk.cat}</div></div>
+    </div>`;
+  });
+  document.getElementById('dbtSkills').innerHTML = sHtml;
+}
+
+function setDBTEmotion(id, val) {
+  S.dbtData.emotions[id] = S.dbtData.emotions[id] === val ? null : val;
+  document.querySelectorAll(`#dbtEmotions .dbt-item`).forEach(item => {
+    if (item.querySelector('.dbt-item-label').textContent.includes(DBT_EMOTIONS.find(e=>e.id===id)?.label||'')) {
+      item.querySelectorAll('.dbt-rating-btn').forEach((btn,i) => btn.classList.toggle('sel', i === val && S.dbtData.emotions[id] !== null));
+    }
+  });
+  renderDBTCard();
+}
+function setDBTUrge(id, val) {
+  S.dbtData.urges[id] = S.dbtData.urges[id] === val ? null : val;
+  renderDBTCard();
+}
+function toggleDBTSkill(id) {
+  const idx = S.dbtData.skills.indexOf(id);
+  if (idx >= 0) S.dbtData.skills.splice(idx, 1);
+  else S.dbtData.skills.push(id);
+  renderDBTCard();
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  return `${DAYS[dt.getDay()]}, ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+}
+function calcScore(domains) {
+  if (!domains.length) return null;
+  let tw=0, wg=0;
+  domains.forEach(v=>{ const gap=Math.abs(v.importance-v.alignment); wg+=gap*v.importance; tw+=v.importance*10; });
+  return Math.round(Math.max(0, Math.min(100, tw===0?100:100-(wg/tw)*100)));
+}
+function scoreColor(s) {
+  if (s>=82) return '#c94080';
+  if (s>=65) return '#e8609a';
+  if (s>=48) return '#b06090';
+  return '#ff4d6d';
+}
+function verdict(s, name) {
+  const n = name?`, ${name}`:'';
+  if (s>=82) return {name:`living your best life ✨`,badge:'Full Bloom',desc:`You're so aligned right now${n}.`};
+  if (s>=65) return {name:`pretty much thriving 🌸`,badge:'Blossoming',desc:`Mostly there${n}! A few things could use love.`};
+  if (s>=48) return {name:`drifting a little 🌙`,badge:'Drifting',desc:`Some parts need a check-in${n}.`};
+  if (s>=32) return {name:`we need to talk 💌`,badge:'Lost',desc:`There's a real gap${n}. You deserve better!`};
+  return {name:`major redirect 🚨`,badge:'Redirect',desc:`Your life and values are on different pages${n}. Let's fix that 🫶`};
+}
+function calcStreak(entries) {
+  if (!entries.length) return 0;
+  const sorted = [...entries].sort((a,b)=>b.entry_date.localeCompare(a.entry_date));
+  let streak=0, checkDate=new Date(); checkDate.setHours(0,0,0,0);
+  for (let i=0;i<sorted.length;i++) {
+    const [y,m,d]=sorted[i].entry_date.split('-').map(Number);
+    const logDate=new Date(y,m-1,d);
+    const diff=Math.round((checkDate-logDate)/86400000);
+    if (diff===0||diff===1){streak++;checkDate=logDate;}else break;
+  }
+  return streak;
+}
+function getGreeting(name, entries, streak) {
+  const h=new Date().getHours(), n=name?`, ${name}`:'';
+  const lastEntry=entries.length?entries.sort((a,b)=>b.entry_date.localeCompare(a.entry_date))[0]:null;
+  const daysSince=lastEntry?Math.round((new Date()-new Date(lastEntry.entry_date))/86400000):null;
+  if (daysSince!==null&&daysSince>7) return `Welcome back${n} 🌸`;
+  if (streak>=7) return `${streak} days in a row${n}! 🔥`;
+  if (streak>=3) return `${streak} days going${n} ✨`;
+  if (h<12) return `Good morning${n} ☀️`;
+  if (h<17) return `Good afternoon${n} 🌸`;
+  if (h<21) return `Good evening${n} 🌙`;
+  return `Night owl${n} ✨`;
+}
+function generateAlerts(entries, domains, name) {
+  if (entries.length<2) return [];
+  const alerts=[], n=name||'babe', recent=entries.slice(-5);
+  domains.forEach(v=>{
+    const history=recent.map(e=>(e.domains||[]).find(d=>d.domain_id===v.domain_id||d.id===v.id)).filter(Boolean);
+    if (history.length<2) return;
+    const fulfillments=history.map(d=>d.alignment);
+    const dropping=fulfillments.every((val,i)=>i===0||val<=fulfillments[i-1]);
+    if (dropping&&fulfillments.length>=3&&fulfillments[fulfillments.length-1]<fulfillments[0])
+      alerts.push({level:'warn',name:v.name,msg:`Your fulfillment in "${v.name}" has been slipping — ${fulfillments.join(' → ')} over ${fulfillments.length} check-ins. You deserve more, ${n}! 🌸`});
+    const avgFulfill=fulfillments.reduce((a,b)=>a+b,0)/fulfillments.length;
+    if (v.importance>=7&&avgFulfill<=4)
+      alerts.push({level:'crit',name:v.name,msg:`"${v.name}" means so much to you (${v.importance}/10) but avg fulfillment is only ${avgFulfill.toFixed(1)}, ${n}. Your needs matter! 💕`});
+  });
+  return alerts;
+}
+
+// ─── API ───────────────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (S.token) opts.headers['Authorization'] = `Bearer ${S.token}`;
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(`/api${path}`, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || 'API error');
+  return data;
+}
+
+// ─── PETALS ────────────────────────────────────────────────────────────────────
+(function() {
+  const configs = [{left:'5%',delay:'0s',dur:'9s',sw:'3s'},{left:'20%',delay:'2.5s',dur:'11s',sw:'4s'},{left:'40%',delay:'5s',dur:'8s',sw:'2.5s'},{left:'60%',delay:'1.5s',dur:'10s',sw:'3.5s'},{left:'80%',delay:'7s',dur:'9.5s',sw:'4s'},{left:'92%',delay:'3s',dur:'12s',sw:'5s'}];
+  configs.forEach(c=>{
+    const el=document.createElement('div');
+    el.className='petal'; el.textContent='🌸';
+    el.style.left=c.left;
+    el.style.animationDuration=`${c.dur}, ${c.sw}`;
+    el.style.animationDelay=`${c.delay}, 0s`;
+    document.getElementById('petals').appendChild(el);
+  });
+})();
+
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+function openAuth(mode) {
+  const m = document.getElementById('authModal');
+  m.classList.add('open');
+  renderAuth(mode);
+}
+function closeAuth() {
+  document.getElementById('authModal').classList.remove('open');
+}
+let authMode = 'register';
+let selAvatar = '🌸', selFocus = '';
+const AVATARS = ['🌸','✨','🦋','🌙','💫','🌺','🍓','🫧','🌈','💎','🌻','🦄'];
+const FOCUSES = ['personal growth','relationships','work-life balance','mental health','all areas equally'];
+
+function renderAuth(mode) {
+  authMode = mode;
+  const c = document.getElementById('authContent');
+  if (mode === 'login') {
+    c.innerHTML = `
+      <div style="text-align:center;margin-bottom:16px">
+        <h2 style="font-family:'Noto Serif JP',serif;color:var(--pink-dark);font-size:22px;margin-bottom:4px">Welcome Back ♡</h2>
+        <p class="muted small" style="letter-spacing:.1em">Your journey continues</p>
+      </div>
+      <div id="authError"></div>
+      <div class="field"><label>Username</label><input id="loginUser" type="text" placeholder="your username" autocomplete="username" autocapitalize="none"/></div>
+      <div class="field"><label>Password</label><input id="loginPass" type="password" placeholder="your password" autocomplete="current-password"/></div>
+      <button class="btn-primary" style="width:100%;min-height:50px" onclick="doLogin()">Sign In 🌸</button>
+      <div class="auth-toggle">Don't have an account? <span onclick="renderAuth('register')">Create one →</span></div>`;
+  } else {
+    c.innerHTML = `
+      <div style="text-align:center;margin-bottom:16px">
+        <h2 style="font-family:'Noto Serif JP',serif;color:var(--pink-dark);font-size:20px;margin-bottom:4px">Begin Your Journey ♡</h2>
+        <p class="muted small" style="letter-spacing:.1em">Create your Yoshuku account</p>
+      </div>
+      <div id="authError"></div>
+      <div class="field"><label>Your Name</label><input id="regName" type="text" placeholder="your name" autocomplete="given-name"/></div>
+      <div class="field"><label>Username</label><input id="regUser" type="text" placeholder="choose a username" autocomplete="username" autocapitalize="none"/></div>
+      <div class="field"><label>Password</label><input id="regPass" type="password" placeholder="create a password" autocomplete="new-password"/></div>
+      <div class="field"><label>Age (optional)</label><input id="regAge" type="number" min="8" max="120" placeholder="your age"/></div>
+      <div class="field">
+        <label>Your Vibe</label>
+        <div class="avatar-grid">${AVATARS.map(a=>`<button type="button" class="avatar-btn${a===selAvatar?' sel':''}" onclick="pickAvatar('${a}',this)">${a}</button>`).join('')}</div>
+      </div>
+      <div class="field">
+        <label>Focus Area</label>
+        <div class="focus-chips">${FOCUSES.map(f=>`<button type="button" class="focus-chip${f===selFocus?' sel':''}" onclick="pickFocus('${f}',this)">${f}</button>`).join('')}</div>
+      </div>
+      <button class="btn-primary" style="width:100%;min-height:50px;margin-top:4px" onclick="doRegister()">Begin the Journey ♡</button>
+      <div class="auth-toggle">Already have an account? <span onclick="renderAuth('login')">Sign in →</span></div>`;
+  }
+}
+function pickAvatar(a, btn) {
+  selAvatar = a;
+  document.querySelectorAll('.avatar-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function pickFocus(f, btn) {
+  selFocus = selFocus === f ? '' : f;
+  document.querySelectorAll('.focus-chip').forEach(b=>b.classList.remove('sel'));
+  if (selFocus) btn.classList.add('sel');
+}
+async function doLogin() {
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if (!u||!p) return showAuthError('Please fill all fields');
+  try {
+    const data = await api('POST','/login',{username:u,password:p});
+    handleAuthSuccess(data);
+  } catch(e) { showAuthError(e.message); }
+}
+async function doRegister() {
+  const name=document.getElementById('regName').value.trim();
+  const username=document.getElementById('regUser').value.trim();
+  const password=document.getElementById('regPass').value;
+  const age=document.getElementById('regAge').value;
+  if (!name||!username||!password) return showAuthError('Name, username, and password are required');
+  try {
+    const data = await api('POST','/register',{name,username,password,avatar:selAvatar,age:age||null,focus:selFocus||null});
+    handleAuthSuccess(data);
+  } catch(e) { showAuthError(e.message); }
+}
+function showAuthError(msg) {
+  document.getElementById('authError').innerHTML = `<div class="error-msg">${msg}</div>`;
+}
+async function handleAuthSuccess(data) {
+  S.token = data.token;
+  S.user = data.user;
+  localStorage.setItem('yoshuku_token', S.token);
+  closeAuth();
+  await loadAppData();
+  showApp();
+}
+function logout() {
+  S.token = null; S.user = null; S.domains = []; S.entries = []; S.coreValues = [];
+  S.mood = null; S.entryDate = todayISO(); S.recs = null; S.recsLoaded = false; S.insightText = null;
+  localStorage.removeItem('yoshuku_token');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('landing').classList.add('active');
+  document.getElementById('landing').style.display = 'block';
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+async function boot() {
+  const saved = localStorage.getItem('yoshuku_token');
+  if (saved) {
+    S.token = saved;
+    try {
+      const user = await api('GET','/me');
+      S.user = { id:user.id, username:user.username, name:user.name, avatar:user.avatar, age:user.age, focus:user.focus, joinDate:user.join_date };
+      await loadAppData();
+      showApp();
+    } catch { localStorage.removeItem('yoshuku_token'); S.token = null; }
+  }
+}
+
+async function loadAppData() {
+  const [domains, entries, coreValues] = await Promise.all([
+    api('GET','/domains'), api('GET','/entries'), api('GET','/core-values')
+  ]);
+  S.domains = domains.map(d=>({...d, id: d.domain_id || d.id, importance: d.importance||5, alignment: d.alignment||5}));
+  S.entries = entries;
+  S.coreValues = coreValues;
+}
+
+function showApp() {
+  document.getElementById('landing').classList.remove('active');
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  updateHeader();
+  renderToday();
+  initDate();
+  initTrackMode();
+}
+
+// ─── HEADER ───────────────────────────────────────────────────────────────────
+function updateHeader() {
+  if (!S.user) return;
+  document.getElementById('hdrAvatar').textContent = S.user.avatar || '🌸';
+  const streak = calcStreak(S.entries);
+  document.getElementById('hdrGreeting').textContent = getGreeting(S.user.name, S.entries, streak);
+  document.getElementById('streakChipVal').textContent = streak + (streak>=3?'🔥':'🌸');
+  const score = calcScore(S.domains);
+  if (score !== null) {
+    document.getElementById('scoreChip').style.display = '';
+    document.getElementById('scoreChipVal').textContent = score;
+    document.getElementById('scoreChipVal').style.color = scoreColor(score);
+  }
+  // update alert badge
+  const alerts = generateAlerts(S.entries, S.domains, S.user?.name);
+  const badge = document.getElementById('alertBadge');
+  badge.style.display = alerts.length ? '' : 'none';
+  badge.textContent = alerts.length;
+}
+
+// ─── DATE ─────────────────────────────────────────────────────────────────────
+function initDate() {
+  S.entryDate = todayISO();
+  const input = document.getElementById('diaryDateInput');
+  input.value = S.entryDate;
+  document.getElementById('diaryDateDisplay').textContent = formatDate(S.entryDate);
+}
+function toggleDateEdit() {
+  const d=document.getElementById('diaryDateDisplay'), i=document.getElementById('diaryDateInput');
+  d.style.display='none'; i.style.display=''; i.focus();
+}
+function applyDate(val) {
+  if (val) { S.entryDate=val; document.getElementById('diaryDateDisplay').textContent=formatDate(val); }
+  document.getElementById('diaryDateDisplay').style.display='';
+  document.getElementById('diaryDateInput').style.display='none';
+}
+
+// ─── MOOD ─────────────────────────────────────────────────────────────────────
+function setMood(m) {
+  S.mood = S.mood === m ? null : m;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.toggle('sel', Number(b.dataset.mood)===S.mood));
+  document.getElementById('moodLabel').textContent = S.mood !== null ? MOODS[S.mood]+' ♡' : '';
+}
+
+// ─── PAGE NAV ─────────────────────────────────────────────────────────────────
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.page===name));
+  document.getElementById(`page-${name}`).classList.add('active');
+  if (name==='trends') renderTrends();
+  if (name==='journal') renderJournal();
+  if (name==='values') renderValues();
+  if (name==='alerts') renderAlerts();
+}
+
+// ─── TODAY ────────────────────────────────────────────────────────────────────
+function renderToday() {
+  renderDomains();
+  renderSidebar();
+}
+
+function renderDomains() {
+  const removed = DEFAULT_DOMAINS.filter(d=>!S.domains.find(v=>v.id===d.id||v.domain_id===d.id));
+  let html = `<div class="divider"><div class="div-line"></div><div class="div-text">✿ Life Domains</div><div class="div-line r"></div></div>`;
+  html += `<div style="display:flex;flex-direction:column;gap:9px">`;
+  S.domains.forEach((v,i)=>{
+    const ip=`${((v.importance-1)/9)*100}%`, ap=`${((v.alignment-1)/9)*100}%`;
+    html += `<div class="domain-card" style="animation-delay:${i*.04}s">
+      <div class="domain-card-top">
+        <span style="font-size:18px;flex-shrink:0">${v.icon||'🌸'}</span>
+        <span class="domain-name">${v.name}</span>
+        <div class="score-duo">
+          <div class="score-item"><div class="score-lbl">Matters</div><div class="score-val" style="color:var(--pink-dark)">${v.importance}</div></div>
+          <div class="score-item"><div class="score-lbl">Living It</div><div class="score-val" style="color:var(--lilac-dark)">${v.alignment}</div></div>
+        </div>
+        <button onclick="removeDomain(${v.id})" style="background:none;border:2px solid var(--pink-pale);border-radius:50%;width:28px;height:28px;font-size:10px;color:var(--muted);flex-shrink:0">✕</button>
+      </div>
+      <div class="sliders-grid">
+        <div class="slider-wrap">
+          <label>How much it matters <b>${v.importance}/10</b></label>
+          <input type="range" class="imp" min="1" max="10" value="${v.importance}" style="--p:${ip}" oninput="updateDomain(${v.id},'importance',this.value,this)"/>
+        </div>
+        <div class="slider-wrap">
+          <label>Living it out <b>${v.alignment}/10</b></label>
+          <input type="range" class="aln" min="1" max="10" value="${v.alignment}" style="--p:${ap}" oninput="updateDomain(${v.id},'alignment',this.value,this)"/>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  html += `<div class="add-domain-box">
+    <input id="newDomainInput" style="flex:1;background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:9px 12px;font-size:15px;font-weight:600;color:var(--text);outline:none;min-width:0" placeholder="Add a life domain…" onkeydown="if(event.key==='Enter')addDomain()"/>
+    <button class="btn-primary" onclick="addDomain()" style="padding:9px 14px;font-size:13px;min-height:44px;flex-shrink:0">Add</button>
+  </div>`;
+  if (removed.length) {
+    html += `<p style="font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.12em;color:var(--muted);margin:8px 0 5px;text-transform:uppercase">Restore:</p>`;
+    html += `<div class="restore-chips">`;
+    removed.forEach(d=>{ html += `<button class="chip" onclick="restoreDomain(${d.id})">${d.icon||'🌸'} ${d.name}</button>`; });
+    html += `</div>`;
+  }
+  document.getElementById('domainsList').innerHTML = html;
+}
+
+function renderSidebar() {
+  const score = calcScore(S.domains);
+  const sc = score!=null ? scoreColor(score) : '#d4a0b8';
+  const vd = score!=null ? verdict(score, S.user?.name) : null;
+  const sorted = [...S.domains].sort((a,b)=>b.importance-a.importance);
+  let html = `<div class="score-card">
+    <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--muted);margin-bottom:10px;text-transform:uppercase">${S.user?.name||''}'s Alignment</p>`;
+  if (score!=null) {
+    html += `<div class="big-score" style="color:${sc}">${score}</div>
+    <p style="font-size:8px;color:var(--muted);letter-spacing:.1em;margin-bottom:10px;font-weight:600">out of 100</p>
+    <span class="verdict-badge" style="color:${sc};border-color:${sc}">${vd.badge}</span>
+    <p style="font-size:13px;color:${sc};font-weight:700;margin-bottom:6px">${vd.name}</p>
+    <p style="font-size:11px;color:var(--muted);line-height:1.7">${vd.desc}</p>`;
+  } else {
+    html += `<div class="big-score" style="color:#f5c8d8">—</div><p style="font-size:11px;color:var(--muted);margin-top:8px">Move the sliders to see your score 💕</p>`;
+  }
+  html += `</div>`;
+  if (sorted.length) {
+    html += `<div class="breakdown-card">
+      <div class="divider"><div class="div-line"></div><div class="div-text">✿ Gaps</div><div class="div-line r"></div></div>`;
+    sorted.forEach(v=>{
+      const gap=v.importance-v.alignment, pct=(Math.abs(gap)/9)*100;
+      const col=gap>2?'#ff6b8a':gap<-2?'#b06ab3':'#e8609a';
+      html += `<div class="gap-row">
+        <div class="gap-lbl" title="${v.name}">${v.name.split(' ')[0]}</div>
+        <div class="gap-track"><div class="gap-fill" style="width:${pct}%;background:${col}"></div></div>
+        <div class="gap-num" style="color:${col}">${gap>0?`-${gap}`:gap<0?`+${Math.abs(gap)}`:'✓'}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  if (S.entries.length>=2) {
+    const last8 = [...S.entries].sort((a,b)=>a.entry_date.localeCompare(b.entry_date)).slice(-8);
+    html += `<div class="mini-trend-card">
+      <div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text" style="color:var(--lilac-dark)">✿ Trend</div><div class="div-line r" style="background:linear-gradient(to left,transparent,var(--lilac-dark))"></div></div>
+      <div style="display:flex;align-items:flex-end;gap:3px;height:44px;margin:6px 0 4px">`;
+    last8.forEach(e=>{
+      const s=e.score||0, col=scoreColor(s);
+      html += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+        <div style="width:100%;height:${s}%;background:${col};border-radius:3px 3px 1px 1px;min-height:2px;transition:height .5s"></div>
+        <div style="font-family:'Space Mono',monospace;font-size:5px;color:var(--muted)">${e.entry_date.slice(5)}</div>
+      </div>`;
+    });
+    html += `</div><p style="font-size:8px;color:var(--muted);text-align:center;font-weight:600">Last ${last8.length} entries</p></div>`;
+  }
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function updateDomain(id, key, val, input) {
+  const d = S.domains.find(v=>v.id===id);
+  if (!d) return;
+  d[key] = Number(val);
+  const pct = `${((Number(val)-1)/9)*100}%`;
+  input.style.setProperty('--p', pct);
+  // update label
+  const card = input.closest('.domain-card');
+  const label = input.closest('.slider-wrap').querySelector('label');
+  label.innerHTML = label.innerHTML.replace(/<b>.*?<\/b>/, `<b>${val}/10</b>`);
+  const scores = card.querySelectorAll('.score-val');
+  if (key==='importance') scores[0].textContent = val;
+  else scores[1].textContent = val;
+  renderSidebar();
+  saveDomains();
+}
+function removeDomain(id) {
+  S.domains = S.domains.filter(v=>v.id!==id);
+  renderToday(); saveDomains();
+}
+function addDomain() {
+  const inp = document.getElementById('newDomainInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  const id = Date.now();
+  S.domains.push({id, domain_id:id, name, icon:'🌟', importance:5, alignment:5});
+  inp.value = '';
+  renderToday(); saveDomains();
+}
+function restoreDomain(id) {
+  const d = DEFAULT_DOMAINS.find(x=>x.id===id);
+  if (!d) return;
+  S.domains.push({...d, domain_id:d.id, importance:5, alignment:5});
+  renderToday(); saveDomains();
+}
+async function saveDomains() {
+  try { await api('PUT','/domains',{domains:S.domains}); } catch {}
+}
+
+// ─── ENTRY ────────────────────────────────────────────────────────────────────
+async function saveEntry() {
+  const note = document.getElementById('diaryNote').value.trim();
+  const score = calcScore(S.domains);
+  const dbtNotes = document.getElementById('dbtNotes')?.value?.trim() || '';
+  const dbtPayload = (S.trackMode === 'dbt' || S.trackMode === 'both') ? {
+    emotions: S.dbtData.emotions,
+    urges: S.dbtData.urges,
+    skills: S.dbtData.skills,
+    notes: dbtNotes
+  } : null;
+  try {
+    await api('POST','/entries',{entryDate:S.entryDate, note, mood:S.mood, score, domains:S.domains, dbt: dbtPayload});
+    // save dbt data locally for trends display
+    const dbtKey = `yoshuku_dbt_${S.entryDate}`;
+    if (dbtPayload) localStorage.setItem(dbtKey, JSON.stringify({...dbtPayload, date: S.entryDate}));
+    const entries = await api('GET','/entries');
+    S.entries = entries;
+    const conf = document.getElementById('saveConfirm');
+    conf.style.display='';
+    setTimeout(()=>conf.style.display='none', 2800);
+    updateHeader();
+    renderSidebar();
+    refreshInsight();
+  } catch(e) { toast('Could not save entry 😔'); }
+}
+
+// ─── TRENDS ───────────────────────────────────────────────────────────────────
+let trendsView = 'score', trendDomain = null, trendTooltip = null;
+
+function renderTrends() {
+  const sorted = [...S.entries].sort((a,b)=>a.entry_date.localeCompare(b.entry_date));
+  const recent = sorted.slice(-20);
+  const streak = calcStreak(S.entries);
+  const c = document.getElementById('trendsContent');
+
+  if (!S.domains.length && !S.entries.length) {
+    c.innerHTML = `<div class="empty-state"><span class="empty-icon">🌸</span><p style="color:var(--muted);font-size:13px;font-weight:600">Start adding entries to see your journey 💕</p></div>`;
+    return;
+  }
+
+  const domainId = trendDomain || (S.domains[0]?.id);
+  let lineData = [], lineColor = '#c94080', minVal = 0, maxVal = 100;
+  if (trendsView === 'score') { lineData = recent.map(e=>e.score||0); lineColor='#c94080'; minVal=0; maxVal=100; }
+  else if (trendsView === 'mood') { lineData = recent.filter(e=>e.mood!=null).map(e=>e.mood); lineColor='#9b59b6'; minVal=0; maxVal=4; }
+  else { lineData = recent.map(e=>{ const d=(e.domains||[]).find(d=>d.domain_id===domainId||d.id===domainId); return d?d.alignment:null; }).filter(v=>v!==null); lineColor='#e8609a'; minVal=1; maxVal=10; }
+
+  const hasData = recent.length>=2 && lineData.length>=2;
+  const W=400, H=100;
+  const avg = lineData.length?(lineData.reduce((a,b)=>a+b,0)/lineData.length):0;
+  const latest = lineData[lineData.length-1]??0;
+  const first = lineData[0]??0;
+  const trend = lineData.length>=2?latest-first:0;
+  const trendLabel = trend>0?`▲ +${trend.toFixed(1)}`:trend<0?`▼ ${trend.toFixed(1)}`:'→ stable';
+  const trendCol = trend>0?'#7bc67e':trend<0?'#ff6b8a':'#c090a8';
+
+  function pts(data) {
+    if (data.length<2) return [];
+    const xStep = W/(data.length-1), range=maxVal-minVal||1;
+    return data.map((v,i)=>({x:i*xStep, y:H-((v-minVal)/range)*(H-10)-5, v}));
+  }
+  function path(data) {
+    const p=pts(data); if (!p.length) return '';
+    return p.map((pt,i)=>`${i===0?'M':'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
+  }
+  function area(data) {
+    const p=pts(data); if (!p.length) return '';
+    const d=path(data); const last=p[p.length-1]; const first2=p[0];
+    return `${d} L ${last.x.toFixed(1)} ${H} L ${first2.x.toFixed(1)} ${H} Z`;
+  }
+  const points = hasData?pts(lineData):[];
+  const pathStr = hasData?path(lineData):'';
+  const areaStr = hasData?area(lineData):'';
+
+  // Y labels
+  const yLabels = trendsView==='mood'?[0,1,2,3,4].map(i=>({v:i,l:MOODS[i]})):trendsView==='score'?[0,25,50,75,100].map(v=>({v,l:String(v)})):[1,4,7,10].map(v=>({v,l:String(v)}));
+
+  let html = `<div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">📈 Your Journey · ${S.entries.length} entries</div><div class="div-line r"></div></div>`;
+  html += `<div class="trends-card">
+    <div style="position:absolute;inset:0;opacity:.04;pointer-events:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%2220%22%3E%3Cpath d=%22M0 20 Q0 5 15 5 Q30 5 30 20%22 fill=%22none%22 stroke=%22%23e8609a%22 stroke-width=%220.8%22/%3E%3C/svg%3E');background-repeat:repeat;border-radius:var(--r20)"></div>
+    <div style="position:relative">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--pink-dark)">Trends Over Time</div>
+          <div style="font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase">last ${recent.length} entries tracked</div>
+        </div>`;
+  if (hasData) {
+    html += `<div style="display:flex;gap:6px;flex-wrap:wrap">
+      <div class="stat-pill"><div class="stat-val" style="color:var(--pink-dark)">${latest.toFixed(trendsView==='score'?0:1)}</div><div class="stat-lbl">latest</div></div>
+      <div class="stat-pill"><div class="stat-val" style="color:var(--lilac-dark)">${avg.toFixed(trendsView==='score'?0:1)}</div><div class="stat-lbl">avg</div></div>
+      <div class="stat-pill" style="border-color:${trendCol}44"><div class="stat-val" style="color:${trendCol};font-size:11px">${trendLabel}</div><div class="stat-lbl">trend</div></div>
+    </div>`;
+  }
+  html += `</div>
+    <div class="chart-tabs">
+      <button class="chart-tab${trendsView==='score'?' active':''}" onclick="setTrendsView('score')">📊 Score</button>
+      <button class="chart-tab${trendsView==='mood'?' active':''}" onclick="setTrendsView('mood')">🌙 Mood</button>
+      <button class="chart-tab${trendsView==='domain'?' active':''}" onclick="setTrendsView('domain')">✦ Domain</button>
+    </div>`;
+
+  if (trendsView==='domain') {
+    html += `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">`;
+    S.domains.slice(0,7).forEach(d=>{
+      html += `<button onclick="setTrendDomain(${d.id})" style="background:${domainId===d.id?'var(--pink-pale)':'white'};border:2px solid ${domainId===d.id?'var(--pink)':'var(--pink-pale)'};color:${domainId===d.id?'var(--pink-dark)':'var(--muted)'};border-radius:var(--r99);padding:4px 9px;font-size:10px;font-weight:700;min-height:28px">${d.icon||'🌸'} ${d.name.split(' ')[0]}</button>`;
+    });
+    html += `</div>`;
+  }
+
+  if (!hasData) {
+    html += `<div style="background:white;border:2px dashed var(--pink-pale);border-radius:var(--r12);padding:28px;text-align:center"><p style="color:var(--muted);font-size:11px;font-weight:600">Save 2+ entries to see your journey graph 🌸</p></div>`;
+  } else {
+    // Y-axis labels
+    html += `<div style="position:relative">
+      <div style="position:absolute;left:0;top:10px;bottom:20px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none">`;
+    [...yLabels].reverse().forEach(yl=>{ html += `<span style="font-family:'Space Mono',monospace;font-size:6px;color:#d4b0c4;line-height:1">${yl.l}</span>`; });
+    html += `</div>
+      <div class="chart-wrap">
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H+22}" id="chartSvg">
+          <defs>
+            <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${lineColor}" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="${lineColor}" stop-opacity=".02"/>
+            </linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>`;
+    // Grid
+    yLabels.forEach(yl=>{ const range=maxVal-minVal||1; const y=H-((yl.v-minVal)/range)*(H-10)-5; html += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#fde0ec" stroke-width="1" stroke-dasharray="3 4"/>`; });
+    html += `<path d="${areaStr}" fill="url(#ag)"/>`;
+    html += `<path d="${pathStr}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>`;
+    // Dots
+    const logsForView = trendsView==='mood'?recent.filter(e=>e.mood!=null):recent;
+    points.forEach((pt,i)=>{
+      const e = logsForView[i];
+      html += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.5" fill="white" stroke="${lineColor}" stroke-width="2" class="chart-dot" data-i="${i}" data-v="${pt.v.toFixed(1)}" data-date="${e?.entry_date||''}" style="cursor:pointer"/>`;
+    });
+    // X labels
+    const show = logsForView.filter((_,i)=>i===0||i===logsForView.length-1||(logsForView.length>4&&i===Math.floor(logsForView.length/2)));
+    show.forEach(e=>{ const idx=logsForView.indexOf(e); const xStep=W/(logsForView.length-1); const x=idx*xStep; html += `<text x="${x.toFixed(1)}" y="${H+15}" text-anchor="middle" font-family="monospace" font-size="6" fill="#c090a8">${e.entry_date.slice(5)}</text>`; });
+    html += `</svg>
+      </div>
+    </div>`;
+
+    // mood legend
+    if (trendsView==='mood') {
+      html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">`;
+      MOODS.forEach((w,i)=>{ html += `<div style="display:flex;align-items:center;gap:3px"><div style="width:8px;height:8px;border-radius:50%;background:${['#9b59b6','#e8609a','#f5a623','#7bc67e','#c94080'][i]}"></div><span style="font-size:9px;color:var(--muted);font-weight:600">${i}=${w}</span></div>`; });
+      html += `</div>`;
+    }
+
+    // Domain heatmap for domain view
+    if (trendsView==='domain') {
+      html += `<div style="margin-top:12px"><p style="font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.1em;color:var(--muted);margin-bottom:8px;text-transform:uppercase">All Domains · Recent Avg Alignment</p>`;
+      S.domains.forEach(v=>{
+        const hist=recent.map(e=>(e.domains||[]).find(d=>d.domain_id===v.id||d.id===v.id)?.alignment).filter(x=>x!=null);
+        const avg=hist.length?hist.reduce((a,b)=>a+b,0)/hist.length:v.alignment;
+        const pct=((avg-1)/9)*100;
+        const col=avg>=7?'#7bc67e':avg>=5?'#e8609a':avg>=3?'#f5a623':'#ff6b8a';
+        html += `<div class="gap-row"><div class="gap-lbl" title="${v.name}">${v.name.split(' ')[0]}</div><div class="gap-track"><div class="gap-fill" style="width:${pct}%;background:${col}"></div></div><div class="gap-num" style="color:${col}">${avg.toFixed(1)}</div></div>`;
+      });
+      html += `</div>`;
+    }
+  }
+  html += `</div></div>`;
+
+  // Milestones
+  if (S.entries.length>=2) {
+    const best=sorted.reduce((a,b)=>(a.score||0)>=(b.score||0)?a:b);
+    const avgScore=Math.round(sorted.filter(e=>e.score!=null).reduce((a,b)=>a+(b.score||0),0)/sorted.filter(e=>e.score!=null).length);
+    const moodLogs=sorted.filter(e=>e.mood!=null);
+    const avgMood=moodLogs.length?(moodLogs.reduce((a,b)=>a+b.mood,0)/moodLogs.length):null;
+    html += `<div class="divider"><div class="div-line"></div><div class="div-text">🏆 Milestones</div><div class="div-line r"></div></div>`;
+    html += `<div class="milestone-grid">`;
+    const tiles=[
+      {icon:'🏆',label:'Best Score',val:`${best.score??'-'}/100`,sub:formatDate(best.entry_date).split(',')[0]},
+      {icon:'📅',label:'Started',val:formatDate(sorted[0].entry_date).split(',')[0],sub:`${S.entries.length} total entries`},
+      {icon:'📊',label:'Avg Score',val:`${avgScore}/100`,sub:'across all entries'},
+      ...(avgMood!=null?[{icon:'🌙',label:'Avg Mood',val:MOODS[Math.round(avgMood)],sub:`${avgMood.toFixed(1)} out of 4`}]:[]),
+      {icon:'🔥',label:'Streak',val:`${streak} day${streak!==1?'s':''}`,sub:streak>=7?'on fire! 🔥':streak>=3?'building momentum':'keep going 💕'},
+    ];
+    tiles.forEach((t,i)=>{ html += `<div class="milestone-card" style="animation-delay:${i*.07}s"><div class="milestone-icon">${t.icon}</div><div class="milestone-lbl">${t.label}</div><div class="milestone-val">${t.val}</div><div class="milestone-sub">${t.sub}</div></div>`; });
+    html += `</div>`;
+  }
+
+  c.innerHTML = html;
+  renderDBTTrends(c);
+}
+function setTrendsView(v) { trendsView=v; renderTrends(); }
+function setTrendDomain(id) { trendDomain=id; renderTrends(); }
+
+function renderDBTTrends(container) {
+  // Gather locally stored DBT entries
+  const dbtEntries = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('yoshuku_dbt_')) {
+      try { const d = JSON.parse(localStorage.getItem(k)); if (d) dbtEntries.push(d); } catch {}
+    }
+  }
+  if (!dbtEntries.length) return;
+  dbtEntries.sort((a,b)=>b.date.localeCompare(a.date));
+  const recent = dbtEntries.slice(0, 14);
+
+  let html = `<div class="dbt-trends-card">
+    <div style="position:relative">
+      <div class="divider" style="margin-top:0"><div class="div-line" style="background:linear-gradient(to right,transparent,#81c784)"></div><div class="div-text" style="color:#2e7d32">🌿 DBT Diary History</div><div class="div-line r" style="background:linear-gradient(to left,transparent,#81c784)"></div></div>
+      <p style="font-size:11px;color:#558b2f;margin-bottom:12px;text-align:center">Your recent DBT tracking — last ${recent.length} entries</p>`;
+
+  // Emotion averages chart
+  const emotionTotals = {}, emotionCounts = {};
+  recent.forEach(entry => {
+    Object.entries(entry.emotions || {}).forEach(([id, val]) => {
+      if (val !== null && val !== undefined) {
+        emotionTotals[id] = (emotionTotals[id] || 0) + val;
+        emotionCounts[id] = (emotionCounts[id] || 0) + 1;
+      }
+    });
+  });
+  const topEmotions = Object.entries(emotionTotals)
+    .map(([id, total]) => ({ id, avg: total / (emotionCounts[id] || 1), label: DBT_EMOTIONS.find(e=>e.id===id)?.label || id, icon: DBT_EMOTIONS.find(e=>e.id===id)?.icon || '' }))
+    .filter(e => e.avg > 0)
+    .sort((a,b) => b.avg - a.avg)
+    .slice(0, 6);
+
+  if (topEmotions.length) {
+    html += `<div class="dbt-section-title">😶 Most Frequent Emotions</div>`;
+    html += `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">`;
+    topEmotions.forEach(e => {
+      const pct = (e.avg / 5) * 100;
+      const col = e.avg >= 4 ? '#ff6b8a' : e.avg >= 2.5 ? '#f5a623' : '#7bc67e';
+      html += `<div style="display:flex;align-items:center;gap:8px">
+        <div style="font-size:13px;width:20px">${e.icon}</div>
+        <div style="font-size:11px;font-weight:600;color:#2e7d32;min-width:80px">${e.label}</div>
+        <div style="flex:1;height:8px;background:#e8f5e9;border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${col};border-radius:4px;transition:width .5s"></div>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:9px;color:#558b2f;min-width:28px">${e.avg.toFixed(1)}/5</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Skill usage
+  const skillCounts = {};
+  recent.forEach(entry => {
+    (entry.skills || []).forEach(sk => { skillCounts[sk] = (skillCounts[sk] || 0) + 1; });
+  });
+  const topSkills = Object.entries(skillCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if (topSkills.length) {
+    html += `<div class="dbt-section-title">🛠 Skills Used Most</div>`;
+    html += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">`;
+    topSkills.forEach(([id, count]) => {
+      const sk = DBT_SKILLS.find(s=>s.id===id);
+      html += `<div class="dbt-chip dbt-chip-skill">${sk?.label || id} <span style="opacity:.7">×${count}</span></div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Recent entries log
+  html += `<div class="dbt-section-title">📋 Recent DBT Entries</div>`;
+  recent.slice(0,7).forEach(entry => {
+    const topEm = Object.entries(entry.emotions || {}).filter(([,v])=>v>=3).map(([id])=> DBT_EMOTIONS.find(e=>e.id===id)?.label);
+    const highUrges = Object.entries(entry.urges || {}).filter(([,v])=>v>=2).map(([id])=> DBT_URGES.find(u=>u.id===id)?.label);
+    const skillsUsed = (entry.skills || []).map(id => DBT_SKILLS.find(s=>s.id===id)?.label).filter(Boolean);
+    html += `<div class="dbt-history-row">
+      <div class="dbt-history-date">${entry.date?.slice(5) || ''}</div>
+      <div class="dbt-history-chips">
+        ${topEm.map(l=>`<span class="dbt-chip dbt-chip-emotion">${l}</span>`).join('')}
+        ${highUrges.map(l=>`<span class="dbt-chip dbt-chip-urge">⚡ ${l}</span>`).join('')}
+        ${skillsUsed.slice(0,3).map(l=>`<span class="dbt-chip dbt-chip-skill">✓ ${l}</span>`).join('')}
+        ${!topEm.length && !highUrges.length && !skillsUsed.length ? '<span style="font-size:10px;color:var(--muted)">Low intensity day 🌿</span>' : ''}
+      </div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+// ─── JOURNAL ─────────────────────────────────────────────────────────────────
+function renderJournal() {
+  const sorted = [...S.entries].sort((a,b)=>b.entry_date.localeCompare(a.entry_date));
+  const c = document.getElementById('journalContent');
+  let html = `<div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">🌸 ${S.user?.name||''}'s Journal · ${sorted.length} entries</div><div class="div-line r"></div></div>`;
+  if (!sorted.length) {
+    html += `<div class="empty-state"><span class="empty-icon">🌸</span><p style="color:var(--muted);font-size:13px;font-weight:600">No entries yet<br/><span style="font-size:11px">start your first entry 💕</span></p></div>`;
+  } else {
+    sorted.forEach((e,i)=>{
+      const sc=e.score!=null?scoreColor(e.score):'#d4a0b8';
+      html += `<div class="entry-card" style="animation-delay:${i*.04}s">
+        <div class="entry-head">
+          <span class="entry-date">${formatDate(e.entry_date)}</span>
+          ${e.score!=null?`<span class="score-badge" style="color:${sc};border-color:${sc}">${e.score}/100</span>`:''}
+          ${e.mood!=null?`<span style="font-size:16px" title="${MOODS[e.mood]}">${['😔','😕','😐','🙂','🥰'][e.mood]}</span>`:''}
+          <button onclick="deleteEntry('${e.id}')" style="background:none;border:2px solid var(--pink-pale);border-radius:var(--r99);color:var(--muted);font-size:10px;font-weight:700;padding:3px 10px;margin-left:auto;min-height:28px">Delete</button>
+        </div>
+        ${e.note?`<p class="entry-note">"${e.note}"</p>`:''}
+        <div class="domain-chips">
+          ${(e.domains||[]).map(d=>`<div class="domain-chip">${d.icon||'🌸'} ${(d.name||'').split(' ')[0]} ${d.importance||0}/${d.alignment||0}</div>`).join('')}
+        </div>
+      </div>`;
+    });
+  }
+  c.innerHTML = html;
+}
+async function deleteEntry(id) {
+  try {
+    await api('DELETE',`/entries/${id}`);
+    S.entries = await api('GET','/entries');
+    renderJournal(); updateHeader();
+  } catch { toast('Could not delete 😔'); }
+}
+
+// ─── VALUES ───────────────────────────────────────────────────────────────────
+let valStep = 'view', selValues = [], rankValues = [];
+
+function renderValues() {
+  if (!S.coreValues.length && valStep==='view') valStep='pick';
+  if (valStep==='view') renderValuesView();
+  else if (valStep==='pick') renderValuesPick();
+  else renderValuesRank();
+}
+function renderValuesPick() {
+  const MAX=10;
+  selValues = S.coreValues.map(v=>v.label);
+  let html = `<div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">💎 Choose Your Values</div><div class="div-line r"></div></div>
+    <div style="text-align:center;margin-bottom:14px">
+      <p style="font-size:12px;font-weight:600;color:var(--muted)">Choose up to <strong style="color:var(--pink)">${MAX}</strong> values that guide your life 💕</p>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px">
+        <span id="valCount" style="font-size:18px;font-weight:700;color:var(--pink-dark)">${selValues.length}</span>
+        <span style="font-family:'Space Mono',monospace;font-size:7px;color:var(--muted)">/ ${MAX}</span>
+        <div style="width:90px;height:5px;background:var(--pink-pale);border-radius:99px;overflow:hidden"><div id="valProgress" style="height:100%;width:${(selValues.length/MAX)*100}%;background:linear-gradient(90deg,var(--pink),var(--lilac));border-radius:99px;transition:width .3s"></div></div>
+      </div>
+    </div>
+    <div class="values-pick-grid" id="valPickGrid">`;
+  ALL_VALUES.forEach(v=>{
+    const active=selValues.includes(v.label), disabled=!active&&selValues.length>=MAX;
+    html += `<button class="val-btn${active?' sel':''}" ${disabled?'disabled':''} onclick="toggleVal('${v.label}',this)">${v.label}${active?' ✓':''}</button>`;
+  });
+  html += `</div>
+    <button class="btn-primary" style="width:100%;min-height:50px;margin-top:4px" onclick="confirmPick()">Confirm ${selValues.length} Values →</button>`;
+  document.getElementById('valuesContent').innerHTML = html;
+}
+function toggleVal(label, btn) {
+  const MAX=10;
+  if (selValues.includes(label)) { selValues=selValues.filter(l=>l!==label); btn.classList.remove('sel'); btn.textContent=label; }
+  else if (selValues.length<MAX) { selValues.push(label); btn.classList.add('sel'); btn.textContent=label+' ✓'; }
+  document.getElementById('valCount').textContent = selValues.length;
+  document.getElementById('valProgress').style.width = `${(selValues.length/MAX)*100}%`;
+  document.querySelectorAll('#valPickGrid .val-btn:not(.sel)').forEach(b=>{ b.disabled = selValues.length>=MAX; });
+}
+function confirmPick() {
+  if (!selValues.length) return;
+  rankValues = selValues.map((label,i)=>({label, rank:i+1}));
+  valStep='rank'; renderValues();
+}
+function renderValuesRank() {
+  let html = `<div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">🏆 Rank Your Values</div><div class="div-line r"></div></div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:14px">#1 is your most important value 💕</p>`;
+  rankValues.forEach((v,i)=>{
+    const col=RANK_COLORS[i%RANK_COLORS.length];
+    const meta=ALL_VALUES.find(x=>x.label===v.label);
+    html += `<div class="rank-item" style="border-left-color:${col};border-color:${col}22">
+      <div class="rank-num" style="background:${col}">${i+1}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">${v.label}</div>${meta?`<div style="font-size:9px;color:var(--muted);font-style:italic">${meta.desc}</div>`:''}</div>
+      <div class="rank-move">
+        <button onclick="moveRank(${i},-1)" ${i===0?'disabled':''}▲</button>
+        <button onclick="moveRank(${i},1)" ${i===rankValues.length-1?'disabled':''}▼</button>
+      </div>
+      <button onclick="removeRankVal('${v.label}')" style="background:none;border:2px solid var(--pink-pale);border-radius:50%;width:28px;height:28px;font-size:10px;color:var(--muted)">✕</button>
+    </div>`;
+  });
+  html += `<div style="display:flex;gap:8px;margin-top:12px">
+    <button onclick="valStep='pick';renderValues()" style="flex:1;background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:11px;font-size:13px;font-weight:700;min-height:46px">← Back</button>
+    <button class="btn-primary" style="flex:2;min-height:46px" onclick="saveValues()">Save Values ♡</button>
+  </div>`;
+  document.getElementById('valuesContent').innerHTML = html;
+}
+function moveRank(idx, dir) {
+  const nIdx=idx+dir;
+  if (nIdx<0||nIdx>=rankValues.length) return;
+  [rankValues[idx],rankValues[nIdx]]=[rankValues[nIdx],rankValues[idx]];
+  renderValues();
+}
+function removeRankVal(label) { rankValues=rankValues.filter(v=>v.label!==label); renderValues(); }
+async function saveValues() {
+  try {
+    await api('PUT','/core-values',{values:rankValues});
+    S.coreValues = await api('GET','/core-values');
+    valStep='view'; renderValues(); toast('Values saved ✨');
+  } catch { toast('Could not save 😔'); }
+}
+function renderValuesView() {
+  const cols = S.coreValues;
+  let html = `<div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">💎 ${S.user?.name||''}'s Values</div><div class="div-line r"></div></div>`;
+  html += `<div style="display:flex;align-items:flex-end;gap:3px;height:50px;margin-bottom:10px">`;
+  cols.forEach((v,i)=>{
+    const h=Math.max(10,50-i*(36/Math.max(cols.length-1,1)));
+    html += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:100%;height:${h}px;background:${RANK_COLORS[i%RANK_COLORS.length]};border-radius:4px 4px 2px 2px;opacity:.85"></div><div style="font-size:6px;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32px">${v.label.split(' ')[0]}</div></div>`;
+  });
+  html += `</div><div style="display:flex;flex-direction:column;gap:7px">`;
+  cols.forEach((v,i)=>{
+    const col=RANK_COLORS[i%RANK_COLORS.length], meta=ALL_VALUES.find(x=>x.label===v.label);
+    html += `<div style="background:white;border:2px solid ${col}22;border-left:5px solid ${col};border-radius:11px;padding:9px 11px;display:flex;align-items:center;gap:8px">
+      <div style="width:26px;height:26px;border-radius:50%;background:${col};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0">${i+1}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">${v.label}</div>${meta?`<div style="font-size:9px;color:var(--muted);font-style:italic">${meta.desc}</div>`:''}</div>
+    </div>`;
+  });
+  html += `</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button onclick="valStep='rank';rankValues=[...S.coreValues.map(v=>({label:v.label}))];renderValues()" style="flex:1;min-width:80px;background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:9px;font-size:11px;font-weight:700;min-height:42px">✏️ Reorder</button>
+    <button onclick="valStep='pick';selValues=S.coreValues.map(v=>v.label);renderValues()" style="flex:1;min-width:80px;background:var(--pink-pale);border:2px solid var(--pink-soft);border-radius:var(--r99);padding:9px;font-size:11px;font-weight:700;min-height:42px">🔄 Change</button>
+    <button onclick="S.coreValues=[];valStep='pick';selValues=[];renderValues()" style="flex:1;min-width:80px;background:none;border:2px solid #ffc0cb;border-radius:var(--r99);padding:9px;font-size:11px;font-weight:700;color:#ff4d6d;min-height:42px">🗑️ Start Over</button>
+  </div>`;
+  document.getElementById('valuesContent').innerHTML = html;
+}
+
+// ─── RECS ─────────────────────────────────────────────────────────────────────
+async function maybeGenRecs() {
+  if (!S.recsLoaded && S.entries.length>=1) generateRecs();
+}
+async function generateRecs() {
+  const c = document.getElementById('recsContent');
+  c.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;padding:44px;gap:12px" role="status"><div class="spinner"></div><p style="color:var(--pink-dark);font-size:14px;font-weight:700">Analyzing your patterns... 🔮</p></div>`;
+  const moodWords=['heavy','low','okay','good','glowing'];
+  const sorted=[...S.entries].sort((a,b)=>a.entry_date.localeCompare(b.entry_date));
+  const domainTrends=S.domains.map(v=>{
+    const hist=sorted.slice(-10).map(e=>(e.domains||[]).find(d=>d.domain_id===v.id||d.id===v.id)?.alignment).filter(x=>x!=null);
+    const avg=hist.length?hist.reduce((a,b)=>a+b,0)/hist.length:v.alignment;
+    const trend=hist.length>=2?(hist[hist.length-1]-hist[0]>0?'improving':hist[hist.length-1]-hist[0]<0?'declining':'stable'):'stable';
+    return `${v.name}: imp=${v.importance}, cur=${v.alignment}, avg=${avg.toFixed(1)}, trend=${trend}, gap=${v.importance-v.alignment}`;
+  });
+  const moodPattern=sorted.filter(e=>e.mood!=null).slice(-5).map(e=>moodWords[e.mood]).join(' → ');
+  const recentNotes=sorted.filter(e=>e.note).slice(-3).map(e=>`"${e.note}"`).join(', ');
+  const streak=calcStreak(S.entries);
+  const score=calcScore(S.domains);
+  const prompt=`You are a life coach AI grounded in Yoshuku (pre-celebrating your desired future) and kaizen (1% better every day). Return ONLY valid JSON (no markdown):\n{"patterns":[{"emoji":"...","title":"...","detail":"..."}],"recommendations":[{"emoji":"...","title":"...","detail":"...","domain":"...","priority":"high|medium|low"}],"weeklyFocus":{"domain":"...","why":"...","action":"..."}}\n3-4 patterns, 3-4 recommendations.\nUser: ${S.user?.name} | streak:${streak}d | entries:${S.entries.length} | score:${score??'-'}/100\nMood: ${moodPattern||'none'} | Notes: ${recentNotes||'none'}\nDomains:\n${domainTrends.join('\n')}`;
+  try {
+    const r = await api('POST','/insight',{prompt});
+    const raw = r.text||'';
+    S.recs = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    S.recsLoaded = true;
+    renderRecsContent();
+  } catch { c.innerHTML = `<div class="empty-state"><p style="color:var(--muted);font-size:13px">Could not load recommendations. Try again 💕</p><button class="btn-primary" onclick="generateRecs()" style="margin-top:12px">Retry ↻</button></div>`; }
+}
+function renderRecsContent() {
+  const r = S.recs; if (!r) return;
+  let html = `<div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">✦ For ${S.user?.name||'You'}</div><div class="div-line r"></div></div>`;
+  if (r.weeklyFocus) {
+    html += `<div class="wf-card"><p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;color:var(--pink);margin-bottom:5px;text-transform:uppercase">⛩ This Week's Yoshuku Focus</p>
+      <h3 style="font-size:17px;color:var(--pink-dark);margin-bottom:5px;font-weight:700">${r.weeklyFocus.domain} ✨</h3>
+      <p style="font-size:12px;font-weight:500;line-height:1.65;margin-bottom:10px">${r.weeklyFocus.why}</p>
+      <div style="background:white;border:2px solid var(--pink-soft);border-radius:11px;padding:9px 12px;display:flex;gap:8px">
+        <span style="font-size:16px;flex-shrink:0">💡</span>
+        <div><p style="font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.1em;color:var(--muted);margin-bottom:2px;text-transform:uppercase">Try Today</p><p style="font-size:12px;font-weight:700;color:var(--pink-dark);line-height:1.5">${r.weeklyFocus.action}</p></div>
+      </div></div>`;
+  }
+  if (r.patterns?.length) {
+    html += `<div class="divider"><div class="div-line"></div><div class="div-text">🔍 Patterns Noticed</div><div class="div-line r"></div></div>`;
+    html += `<div class="recs-grid">`;
+    r.patterns.forEach((p,i)=>{ html += `<div class="pattern-card" style="animation-delay:${i*.07}s"><div style="font-size:20px;margin-bottom:5px">${p.emoji}</div><h4 style="font-size:13px;color:var(--pink-dark);margin-bottom:4px;font-weight:700">${p.title}</h4><p style="font-size:11px;color:var(--muted);line-height:1.65">${p.detail}</p></div>`; });
+    html += `</div>`;
+  }
+  if (r.recommendations?.length) {
+    html += `<div class="divider"><div class="div-line"></div><div class="div-text">💡 Recommended Actions</div><div class="div-line r"></div></div>`;
+    html += `<div class="recs-grid">`;
+    r.recommendations.forEach((rec,i)=>{ html += `<div class="rec-card" style="animation-delay:${i*.07}s"><div style="display:flex;gap:9px;margin-bottom:7px"><span style="font-size:22px;flex-shrink:0">${rec.emoji}</span><div><h4 style="font-size:13px;color:var(--pink-dark);margin-bottom:3px;font-weight:700">${rec.title}</h4><p style="font-size:11px;color:var(--text);line-height:1.65">${rec.detail}</p></div></div><div style="display:flex;gap:5px;flex-wrap:wrap">${rec.domain?`<span style="background:var(--pink-pale);border:1.5px solid var(--pink-soft);border-radius:var(--r99);padding:2px 8px;font-family:'Space Mono',monospace;font-size:7px;color:var(--pink-dark)">${rec.domain}</span>`:''}<span class="priority-tag ${rec.priority}">${rec.priority||'low'}</span></div></div>`; });
+    html += `</div>`;
+  }
+  html += `<div style="text-align:center;margin-top:14px"><button class="btn-primary" onclick="S.recsLoaded=false;generateRecs()" style="font-size:12px;padding:9px 18px;min-height:42px">↻ Refresh</button><p style="margin-top:7px;font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase">✦ Claude AI · Private</p></div>`;
+  document.getElementById('recsContent').innerHTML = html;
+}
+function renderRecsEmpty() {
+  document.getElementById('recsContent').innerHTML = `<div class="empty-state">
+    <span class="empty-icon">⛩</span>
+    <h3 style="font-size:14px;color:var(--pink-dark);margin-bottom:7px;font-weight:700">Your Personal Recommendations</h3>
+    <p style="font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:14px">Patterns, trends & who your future self is already becoming 🌸</p>
+    ${S.entries.length<1?`<p style="color:var(--pink);font-size:12px;font-weight:600">Save your first entry first 💕</p>`:`<button class="btn-primary" onclick="generateRecs()">Generate Recommendations ✨</button>`}
+  </div>`;
+}
+
+// ─── ALERTS ───────────────────────────────────────────────────────────────────
+function renderAlerts() {
+  const alerts = generateAlerts(S.entries, S.domains, S.user?.name);
+  let html = `<div class="divider" style="margin-top:0"><div class="div-line"></div><div class="div-text">💌 Nudges & Alerts</div><div class="div-line r"></div></div>`;
+  if (!alerts.length) {
+    html += `<div class="empty-state"><span class="empty-icon">🐟</span><p style="color:var(--pink-dark);font-size:14px;font-weight:600;line-height:1.7">${S.entries.length<2?'Save 2+ entries to see trend alerts':'Amazing! No alerts right now 🌸'}</p></div>`;
+  } else {
+    alerts.forEach((a,i)=>{ html += `<div class="alert-item ${a.level}" style="animation-delay:${i*.08}s" role="alert"><div style="font-size:22px;flex-shrink:0">${a.level==='crit'?'💔':'🌸'}</div><div><p style="font-size:11px;margin-bottom:3px;color:${a.level==='crit'?'#ff4d6d':'var(--pink-dark)'};font-weight:700">${a.level==='crit'?'Heads Up — Critical':'Something to Notice'}</p><p style="font-size:12px;font-weight:500;line-height:1.65">${a.msg}</p></div></div>`; });
+  }
+  document.getElementById('alertsContent').innerHTML = html;
+}
+
+// ─── AI INSIGHT ───────────────────────────────────────────────────────────────
+async function refreshInsight() {
+  const el = document.getElementById('insightContent');
+  el.innerHTML = `<div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  document.getElementById('insightFooter').style.display = 'none';
+  const score=calcScore(S.domains), streak=calcStreak(S.entries);
+  const moodWords=['heavy','low','okay','good','glowing'];
+  const historyText=S.entries.slice(-5).sort((a,b)=>b.entry_date.localeCompare(a.entry_date)).map(e=>`  • ${e.entry_date} | mood: ${e.mood!=null?moodWords[e.mood]:'n/a'} | score: ${e.score??'?'}`).join('\n');
+  const topDomains=[...S.domains].sort((a,b)=>b.importance-a.importance).slice(0,3);
+  const worstGaps=[...S.domains].sort((a,b)=>(b.importance-b.alignment)-(a.importance-a.alignment)).filter(d=>d.importance-d.alignment>=2).slice(0,3);
+  const prompt=`You are a warm companion in Yoshuku — a Japanese ritual of joyfully pre-celebrating your desired future. Speak like a gentle, caring friend. Use a few emojis. Keep it to 2-3 sentences.\n\nUser: ${S.user?.name} | streak: ${streak}d | entries: ${S.entries.length} | score: ${score??'-'}/100\nTop priorities: ${topDomains.map(d=>`${d.name} ${d.importance}/${d.alignment}`).join(', ')}\nBiggest gaps: ${worstGaps.map(d=>`${d.name} (gap ${d.importance-d.alignment})`).join(', ')||'none'}\nRecent:\n${historyText}\n\nWrite ONE 2-3 sentence yoshuku insight helping them pre-celebrate who they're already becoming.`;
+  try {
+    const r = await api('POST','/insight',{prompt});
+    if (r.text) {
+      S.insightText = r.text;
+      el.innerHTML = `<p style="font-size:12px;font-weight:600;color:var(--text);line-height:1.7">${r.text}</p>`;
+      document.getElementById('insightFooter').style.display = 'flex';
+    } else {
+      el.innerHTML = `<p style="font-size:11px;color:var(--muted)">Save an entry to unlock insights 💕</p>`;
+    }
+  } catch { el.innerHTML = `<p style="font-size:11px;color:var(--muted)">Insight unavailable right now 🌸</p>`; }
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.classList.add('gone'); setTimeout(()=>el.remove(), 400); }, 2800);
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  boot();
+  // Initialize recs page empty state
+  renderRecsEmpty();
+});
+</script>
+</body>
+</html>
